@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  flutter:
+    name: Flutter — analyze, test, build web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze
+        run: |
+          for pkg in packages/shared apps/customer_app apps/driver_app apps/restaurant_dashboard; do
+            echo "::group::$pkg"
+            (cd $pkg && flutter analyze)
+            echo "::endgroup::"
+          done
+      - name: Unit tests
+        run: |
+          (cd packages/shared && flutter test)
+          (cd apps/customer_app && flutter test)
+      - name: Build restaurant dashboard (web)
+        run: cd apps/restaurant_dashboard && flutter build web --release
+
+  database:
+    name: Database — migrations, RLS & order lifecycle
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./supabase/tests/run_db_tests.sh
+
+  edge-functions:
+    name: Edge Functions — type check & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/*/index.ts
+      - run: deno test supabase/functions/tests/

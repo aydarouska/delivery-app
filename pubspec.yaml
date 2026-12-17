@@ -1,0 +1,11 @@
+name: delivery_workspace
+publish_to: none
+environment:
+  sdk: ^3.8.0
+workspace:
+  - packages/shared
+  - apps/customer_app
+  - apps/driver_app
+  - apps/restaurant_dashboard
+dev_dependencies:
+  flutter_lints: ^6.0.0

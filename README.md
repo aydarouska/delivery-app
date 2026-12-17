@@ -1,0 +1,290 @@
+<div align="center">
+
+# 🛵 Delivery Platform — Customer · Driver · Restaurant
+
+**A food-delivery system built with Flutter and Supabase: three apps, one codebase.**
+
+[English](#english) · [العربية](#arabic)
+
+</div>
+
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%7C%20Realtime%20%7C%20Edge%20Functions-3ECF8E?logo=supabase)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+---
+
+<a id="english"></a>
+
+## Overview
+
+A production-style food-delivery system with a customer app, a driver app and a restaurant web dashboard. It covers real-time order flow, live driver tracking, online payments with verified webhooks, and push notifications. The app interface is in Arabic (RTL).
+
+---
+
+## ✨ Features
+
+| | Customer app 📱 | Driver app 🛵 | Restaurant dashboard 🖥️ |
+|---|---|---|---|
+| Auth | Email sign-up / login, one-tap demo account | Same, driver role | Same, restaurant role + onboarding |
+| Core | Browse & search restaurants, live menu, cart, checkout with map-picked address | See available deliveries, claim one (atomic), step-by-step delivery | Kanban board of live orders, accept / reject / prepare / ready |
+| Real-time | Order status + **driver moving on the map**, ETA | Publishes GPS every few seconds (background-capable) | New-order alert, **track the driver** on a map |
+| Payments | Cash, **Stripe Payment Sheet**, **Paymob Unified Checkout** (cards & wallets) | Shows "collect cash" vs "paid" | Payment status per order |
+| Extras | Push notifications, cancel order, call driver | Google Maps navigation, call customer, earnings, **route simulator** for demos | Menu CRUD + availability toggle, open/close switch, daily stats |
+
+## 🧱 Architecture
+
+```mermaid
+flowchart LR
+  subgraph Apps["Flutter apps (Dart workspace)"]
+    C[Customer app<br/>Android / iOS]
+    D[Driver app<br/>Android / iOS]
+    R[Restaurant dashboard<br/>Web]
+    S[[packages/shared<br/>models · repositories · theme · widgets]]
+    C --- S
+    D --- S
+    R --- S
+  end
+
+  subgraph SB["Supabase"]
+    DB[(Postgres<br/>RLS + RPC functions)]
+    RT[Realtime]
+    EF[Edge Functions<br/>create-payment · stripe-webhook<br/>paymob-webhook · send-push]
+  end
+
+  C & D & R -->|RPC / queries| DB
+  DB --> RT -->|live orders & driver location| C & D & R
+  C -->|start payment| EF
+  EF <-->|intent / intention| P[Stripe · Paymob]
+  P -->|signed webhook| EF -->|confirm_payment| DB
+  DB -->|trigger + pg_net| EF -->|FCM HTTP v1| F[Firebase Cloud Messaging] --> C & D
+```
+
+### Order lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending_payment: online payment
+  [*] --> placed: cash
+  pending_payment --> placed: webhook confirms payment
+  placed --> accepted: restaurant
+  placed --> cancelled: restaurant / customer
+  accepted --> preparing: restaurant
+  preparing --> ready: restaurant
+  ready --> picked_up: assigned driver
+  picked_up --> delivered: assigned driver
+  delivered --> [*]
+```
+
+### Design decisions worth noting
+
+- **The database is the source of truth.** Clients never insert or update orders directly. `place_order`, `update_order_status` and `accept_delivery` are Postgres functions that compute prices from the menu, validate every transition against the caller's role, and claim deliveries atomically (two drivers can't take the same order).
+- **Row Level Security everywhere.** Customers see only their orders, drivers only available or assigned orders, restaurants only their own (and never unpaid ones). Driver locations are visible only to the parties of the active order. Column privileges stop users from changing their role or a restaurant's rating.
+- **Payments are confirmed only by verified webhooks.** The app starts a payment; the amount comes from the database; the order becomes `paid` only when Stripe's signature or Paymob's HMAC-SHA512 checks out and the paid amount matches. `confirm_payment` is idempotent, so retried webhooks are harmless.
+- **Realtime as a signal, joins on fetch.** Realtime events trigger a re-fetch of the full order (items, restaurant, contacts), still under RLS.
+- **No paid map APIs.** OpenStreetMap tiles via `flutter_map`, haversine-based ETA.
+- **Firebase is optional.** Without `google-services.json` the apps run normally, just without push.
+
+## 🗂️ Repository layout
+
+```
+.
+├── apps/
+│   ├── customer_app/          # Flutter (Android, iOS)
+│   ├── driver_app/            # Flutter (Android, iOS)
+│   └── restaurant_dashboard/  # Flutter Web
+├── packages/
+│   └── shared/                # models, Supabase repositories, theme, map & auth widgets
+├── supabase/
+│   ├── migrations/            # schema, business logic (RPC), RLS + realtime, push trigger
+│   ├── functions/             # Edge Functions (Deno/TypeScript) + tests
+│   ├── tests/                 # end-to-end SQL tests (32 checks), run in CI
+│   └── seed.sql               # 4 demo restaurants with menus
+├── scripts/seed_users.mjs     # creates the 3 demo accounts
+├── env.example.json           # app config (copy to env.json)
+└── .github/workflows/ci.yml   # analyze, test, build web, DB tests, Deno checks
+```
+
+**Stack:** Flutter · Riverpod 3 · go_router · flutter_map · Supabase (Postgres, Auth, Realtime, Edge Functions) · Stripe · Paymob · Firebase Cloud Messaging.
+
+---
+
+## 🚀 Getting started
+
+### 1. Prerequisites
+
+- Flutter (stable, Dart ≥ 3.8) — `flutter doctor`
+- Node.js 18+ (for the Supabase CLI via `npx` and the seed script)
+- A free [Supabase](https://supabase.com) project
+
+### 2. Database
+
+```bash
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push            # applies supabase/migrations
+```
+
+Then open **SQL Editor** in the Supabase dashboard and run [`supabase/seed.sql`](supabase/seed.sql) (demo restaurants and menus).
+
+> For quick testing, turn off **Authentication → Sign In / Providers → Email → Confirm email**, so new sign-ups can log in right away.
+
+### 3. Demo accounts
+
+```bash
+cd scripts && npm install
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service-role-key> npm run seed
+```
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | `customer@demo.app` | `Demo@12345` |
+| Driver | `driver@demo.app` | `Demo@12345` |
+| Restaurant (owns "بيت المشويات") | `restaurant@demo.app` | `Demo@12345` |
+
+Every login screen also has a **"جرّب بالحساب التجريبي"** button that fills these in.
+
+> The service-role key is secret: use it on your machine only, never inside an app.
+
+### 4. Configure and run the apps
+
+```bash
+cp env.example.json env.json      # fill SUPABASE_URL and SUPABASE_ANON_KEY
+flutter pub get                   # one command for the whole workspace
+
+cd apps/customer_app         && flutter run --dart-define-from-file=../../env.json
+cd apps/driver_app           && flutter run --dart-define-from-file=../../env.json
+cd apps/restaurant_dashboard && flutter run -d chrome --dart-define-from-file=../../env.json
+```
+
+VS Code users: the three launch configurations are ready in `.vscode/launch.json`.
+
+### 5. Try the full flow in 2 minutes
+
+1. **Customer:** open "بيت المشويات", add items, pay cash, place the order.
+2. **Restaurant:** the order pops up on the board → *قبول* → *ابدأ التحضير*.
+3. **Driver:** the order shows under "طلبات متاحة" → *اقبل التوصيلة*.
+4. **Restaurant:** *الطلب جاهز*. **Driver:** *استلمت الطلب*.
+5. On the driver's delivery screen tap **▶ (route simulator)** — the customer's map shows the driver moving live, with an ETA.
+6. **Driver:** *تم التوصيل* ✅
+
+---
+
+## 💳 Online payments (optional)
+
+Payments run through Edge Functions, so secret keys never ship inside the apps.
+
+```bash
+cp supabase/functions/.env.example supabase/functions/.env   # fill in your test keys
+npx supabase secrets set --env-file supabase/functions/.env
+
+npx supabase functions deploy create-payment
+npx supabase functions deploy stripe-webhook --no-verify-jwt
+npx supabase functions deploy paymob-webhook --no-verify-jwt
+```
+
+**Stripe**
+1. Put your `pk_test_…` in `env.json` as `STRIPE_PUBLISHABLE_KEY` (the Stripe option appears only when this is set).
+2. Dashboard → Developers → Webhooks → add endpoint
+   `https://<ref>.supabase.co/functions/v1/stripe-webhook` with events `payment_intent.succeeded` and `payment_intent.payment_failed`; copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+3. Test card: `4242 4242 4242 4242`, any future date, any CVC.
+
+> Stripe supports a limited set of currencies per account country — set `CURRENCY` (app and functions) to one your Stripe account accepts.
+
+**Paymob** (Egypt by default; set `PAYMOB_BASE_URL` for KSA / UAE / Oman)
+1. Dashboard → Settings → API Keys: Secret key, Public key, HMAC secret. Settings → Payment Integrations: the **Test** Integration IDs for cards / wallets → `PAYMOB_INTEGRATION_IDS`.
+2. Nothing to configure for the callback: each intention sends `notification_url = …/functions/v1/paymob-webhook`, which verifies the HMAC (SHA-512 over the 20 documented fields) before touching the order.
+3. Sandbox test card: `5123 4567 8901 2346`, name `Test Account`, expiry `01/39`, CVV `123`. Test wallet: `01010101010`, MPIN and OTP `123456`.
+
+The customer comes back to the tracking screen, which flips from *في انتظار الدفع* to *طلب جديد* by itself as soon as the webhook lands.
+
+## 🔔 Push notifications (optional)
+
+1. Create a Firebase project and add two Android apps: `com.deliveryapp.customer_app` and `com.deliveryapp.driver_app` (and the iOS apps if needed).
+2. Put each `google-services.json` in `apps/<app>/android/app/` (iOS: `GoogleService-Info.plist` in `ios/Runner/` and upload an APNs key in Firebase). These files are git-ignored. The Gradle plugin activates automatically when the file exists.
+3. Firebase → Project settings → Service accounts → *Generate new private key*. Put the JSON (one line) in `FIREBASE_SERVICE_ACCOUNT`, choose a random `PUSH_WEBHOOK_SECRET`, then:
+   ```bash
+   npx supabase secrets set --env-file supabase/functions/.env
+   npx supabase functions deploy send-push --no-verify-jwt
+   ```
+4. In the SQL editor, tell the database how to reach the function:
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<same PUSH_WEBHOOK_SECRET>', 'push_webhook_secret');
+   ```
+
+Who gets notified: the restaurant on new (paid) orders, drivers when a delivery becomes available, the assigned driver when food is ready, and the customer at every step.
+
+---
+
+## 🧪 Tests & CI
+
+```bash
+(cd packages/shared && flutter test)          # models, enums, ETA
+(cd apps/customer_app && flutter test)        # cart rules
+PGHOST=localhost PGUSER=postgres ./supabase/tests/run_db_tests.sh   # needs a local Postgres
+deno test supabase/functions/tests/           # Paymob HMAC vs. Paymob's documented example
+```
+
+The SQL suite runs the whole lifecycle under real RLS: price tampering, illegal transitions, double-claiming by two drivers, location privacy, unpaid orders hidden from the restaurant, idempotent payment confirmation, and more. GitHub Actions runs everything on every push.
+
+## 🔒 Security checklist
+
+- Only the Supabase **anon** key and the Stripe **publishable** key are in the apps; everything else lives in Edge Function secrets.
+- All writes to orders go through validated RPC functions; RLS on every table.
+- Webhooks verify signatures (Stripe HMAC-SHA256 with timestamp tolerance, Paymob HMAC-SHA512) with constant-time comparison, and check the paid amount.
+- `env.json`, `.env`, Firebase config files and keystores are git-ignored.
+
+## 🗺️ Possible next steps
+
+Ratings and reviews · promo codes · multiple delivery zones and dynamic fees · driver auto-assignment by distance · admin panel · image uploads to Supabase Storage · in-app chat between customer and driver.
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+<a id="arabic"></a>
+
+<div dir="rtl">
+
+## 🇪🇬 بالعربي
+
+### المشروع ده بتاع إيه؟
+
+منصة توصيل طلبات أكل زي طلبات، فيها 3 تطبيقات بيكلموا بعض لحظيًا:
+
+- 📱 **العميل:** يتصفح المطاعم، ويطلب، ويشوف المندوب وهو بيتحرك على الخريطة.
+- 🛵 **المندوب:** يستلم التوصيلة، ويبعت موقعه، ويتابع أرباحه.
+- 🖥️ **المطعم (ويب):** يقبل الطلبات، ويحضّرها، ويدير المنيو.
+
+### الأوردر بيمشي إزاي؟
+
+العميل يطلب ← المطعم يقبل ويحضّر ← المندوب يستلم ← الأكل يوصل.
+
+### حاجات تهم أي مبرمج
+
+- الأسعار والحالات بتتحسب وتتراجع في قاعدة البيانات، مش في التطبيق.
+- مندوبين مايقدروش ياخدوا نفس الأوردر.
+- كل واحد بيشوف اللي يخصه بس (Row Level Security).
+- الأوردر الأونلاين مابيتعلّمش إنه اتدفع غير بعد ما نتأكد من إشعار Stripe أو Paymob.
+
+### إزاي تشغّله؟
+
+اعمل مشروع على Supabase، وطبّق ملفات قاعدة البيانات، وبعدين:
+
+</div>
+
+```bash
+cp env.example.json env.json      # حط رابط ومفتاح Supabase
+flutter pub get
+cd apps/customer_app && flutter run --dart-define-from-file=../../env.json
+```
+
+<div dir="rtl">
+
+الدفع أونلاين والإشعارات اختياريين ومحتاجين مفاتيحك. الخطوات كاملة وحسابات التجربة في [Getting started](#english) فوق.
+
+</div>

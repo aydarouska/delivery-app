@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.47+ moved Material to the `material_ui` package; most of the
+    # ecosystem (flutter_localizations, flutter_map, flutter_stripe) still uses
+    # `package:flutter/material.dart`, so we keep it for compatibility.
+    deprecated_member_use: ignore
+  exclude:
+    - "**/build/**"
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    require_trailing_commas: false
+    avoid_print: true
+    prefer_const_constructors: true

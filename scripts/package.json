@@ -1,0 +1,11 @@
+{
+  "name": "delivery-app-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "node seed_users.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0"
+  }
+}

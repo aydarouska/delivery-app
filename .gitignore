@@ -1,0 +1,28 @@
+# Secrets — never commit real keys
+env.json
+.env
+supabase/.env
+supabase/functions/.env
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+*.iml
+.idea/
+.vscode/*
+!.vscode/launch.json
+.DS_Store
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Node (seed script)
+node_modules/
