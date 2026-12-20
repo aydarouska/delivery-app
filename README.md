@@ -11,7 +11,19 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%7C%20Realtime%20%7C%20Edge%20Functions-3ECF8E?logo=supabase)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey)
+
+
+## 🚀 Live demo
+
+| | |
+|---|---|
+| 🌐 **Demo page** | **[aydarouska.github.io/delivery-app](https://aydarouska.github.io/delivery-app/)** |
+| 🖥️ Restaurant dashboard (web) | [Open the dashboard](https://aydarouska.github.io/delivery-app/dashboard/) |
+| 📱 Customer app (Android) | [Download APK](https://aydarouska.github.io/delivery-app/download/customer-app.apk) |
+| 🛵 Driver app (Android) | [Download APK](https://aydarouska.github.io/delivery-app/download/driver-app.apk) |
+
+Demo accounts (password `Demo@12345`): `customer@demo.app` · `driver@demo.app` · `restaurant@demo.app`. Every login screen also has a one-tap demo button.
 
 ---
 
@@ -242,11 +254,24 @@ Ratings and reviews · promo codes · multiple delivery zones and dynamic fees �
 
 ## 📄 License
 
-MIT — see [LICENSE](LICENSE).
+© 2026 aydarouska. All rights reserved. The code is public so it can be reviewed; copying, redistributing or publishing it, in whole or in part, needs written permission. See [LICENSE](LICENSE).
 
 ---
 
 <a id="arabic"></a>
+
+<div dir="rtl">
+
+### 🚀 جرّب التطبيق
+
+- **صفحة التجربة:** [aydarouska.github.io/delivery-app](https://aydarouska.github.io/delivery-app/)
+- **لوحة المطعم (ويب):** [افتح اللوحة](https://aydarouska.github.io/delivery-app/dashboard/)
+- **تطبيق العميل (أندرويد):** [حمّل الـ APK](https://aydarouska.github.io/delivery-app/download/customer-app.apk)
+- **تطبيق المندوب (أندرويد):** [حمّل الـ APK](https://aydarouska.github.io/delivery-app/download/driver-app.apk)
+
+الحسابات التجريبية كلها بباسورد `Demo@12345`، وفي كل شاشة دخول زرار بيدخّلك بيها على طول.
+
+</div>
 
 <div dir="rtl">
 
