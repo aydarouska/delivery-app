@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,8 @@
   main { max-width:880px; margin:0 auto; padding:48px 20px 64px; }
   h1 { font-size:2rem; margin:0 0 4px; }
   .sub { color:var(--muted); margin:0 0 32px; }
-  .en { direction:ltr; text-align:left; }
+  html[lang=en] main [lang=ar], html[lang=ar] main [lang=en] { display:none; }
+  #lang { float:inline-end; font:inherit; cursor:pointer; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:8px; }
   .card h2 { font-size:1.15rem; margin:0; }
@@ -28,41 +29,57 @@
 </head>
 <body>
 <main>
-  <h1>تطبيق توصيل طلبات متكامل</h1>
-  <p class="sub">تطبيق للعميل، وتطبيق للمندوب، ولوحة تحكم للمطعم. Flutter + Supabase، مع تتبع المندوب لايف على الخريطة.<br>
-  <span class="en">Full food-delivery system: customer app, driver app and restaurant dashboard with live driver tracking.</span></p>
+  <button id="lang" class="btn alt" type="button">العربية</button>
+  <h1><span lang="en">Full food-delivery system</span><span lang="ar">تطبيق توصيل طلبات متكامل</span></h1>
+  <p class="sub"><span lang="en">Customer app, driver app and restaurant dashboard. Flutter + Supabase, with live driver tracking on the map.</span><span lang="ar">تطبيق للعميل، وتطبيق للمندوب، ولوحة تحكم للمطعم. Flutter + Supabase، مع تتبع المندوب لايف على الخريطة.</span></p>
 
   <div class="grid">
     <div class="card">
-      <h2>📱 تطبيق العميل</h2>
-      <p>تصفح المطاعم، السلة، الطلب، وتتبع المندوب على الخريطة. (أندرويد)</p>
-      <a class="btn" href="download/customer-app.apk">تحميل APK</a>
+      <h2><span lang="en">📱 Customer app</span><span lang="ar">📱 تطبيق العميل</span></h2>
+      <p><span lang="en">Browse restaurants, order, and follow the driver on the map. (Android)</span><span lang="ar">تصفح المطاعم، السلة، الطلب، وتتبع المندوب على الخريطة. (أندرويد)</span></p>
+      <a class="btn" href="download/customer-app.apk"><span lang="en">Download APK</span><span lang="ar">تحميل APK</span></a>
     </div>
     <div class="card">
-      <h2>🛵 تطبيق المندوب</h2>
-      <p>استلام الطلبات، تحديث الحالة، وإرسال الموقع لحظياً. فيه زرار لمحاكاة الحركة. (أندرويد)</p>
-      <a class="btn" href="download/driver-app.apk">تحميل APK</a>
+      <h2><span lang="en">🛵 Driver app</span><span lang="ar">🛵 تطبيق المندوب</span></h2>
+      <p><span lang="en">Accept deliveries, update their status and share live location. Includes a route simulator. (Android)</span><span lang="ar">استلام الطلبات، تحديث الحالة، وإرسال الموقع لحظياً. فيه زرار لمحاكاة الحركة. (أندرويد)</span></p>
+      <a class="btn" href="download/driver-app.apk"><span lang="en">Download APK</span><span lang="ar">تحميل APK</span></a>
     </div>
     <div class="card">
-      <h2>🍽️ لوحة تحكم المطعم</h2>
-      <p>استقبال الطلبات لحظياً، قبول ورفض، إدارة المنيو، وإحصائيات اليوم. (ويب)</p>
-      <a class="btn" href="dashboard/">افتح اللوحة</a>
+      <h2><span lang="en">🍽️ Restaurant dashboard</span><span lang="ar">🍽️ لوحة تحكم المطعم</span></h2>
+      <p><span lang="en">Live orders, accept or reject, menu management and daily stats. (Web)</span><span lang="ar">استقبال الطلبات لحظياً، قبول ورفض، إدارة المنيو، وإحصائيات اليوم. (ويب)</span></p>
+      <a class="btn" href="dashboard/"><span lang="en">Open dashboard</span><span lang="ar">افتح اللوحة</span></a>
     </div>
   </div>
 
-  <h3>حسابات التجربة · Demo accounts</h3>
+  <h3><span lang="en">Demo accounts</span><span lang="ar">حسابات التجربة</span></h3>
   <table>
-    <tr><th>الحساب</th><th>الإيميل</th><th>الباسورد</th></tr>
-    <tr><td>عميل</td><td><code>customer@demo.app</code></td><td><code>Demo@12345</code></td></tr>
-    <tr><td>مندوب</td><td><code>driver@demo.app</code></td><td><code>Demo@12345</code></td></tr>
-    <tr><td>مطعم</td><td><code>restaurant@demo.app</code></td><td><code>Demo@12345</code></td></tr>
+    <tr><th><span lang="en">Account</span><span lang="ar">الحساب</span></th><th><span lang="en">Email</span><span lang="ar">الإيميل</span></th><th><span lang="en">Password</span><span lang="ar">الباسورد</span></th></tr>
+    <tr><td><span lang="en">Customer</span><span lang="ar">عميل</span></td><td><code>customer@demo.app</code></td><td><code>Demo@12345</code></td></tr>
+    <tr><td><span lang="en">Driver</span><span lang="ar">مندوب</span></td><td><code>driver@demo.app</code></td><td><code>Demo@12345</code></td></tr>
+    <tr><td><span lang="en">Restaurant</span><span lang="ar">مطعم</span></td><td><code>restaurant@demo.app</code></td><td><code>Demo@12345</code></td></tr>
   </table>
-  <p class="note">جرّب السيناريو كامل: اطلب من تطبيق العميل، اقبل الطلب من لوحة المطعم، واستلمه من تطبيق المندوب، وتابع حركته على الخريطة.<br>
+  <p class="note" lang="en">Try the full flow: order from the customer app, accept it on the dashboard, pick it up in the driver app and watch the driver move on the map. The apps open in English; switch to Arabic on the login screen or in Account.<br>
+  To install an APK on Android, open the downloaded file and allow installs from this source.</p>
+  <p class="note" lang="ar">جرّب السيناريو كامل: اطلب من تطبيق العميل، اقبل الطلب من لوحة المطعم، واستلمه من تطبيق المندوب، وتابع حركته على الخريطة. التطبيقات بتفتح بالإنجليزي، وتقدر تغيّرها للعربي من شاشة الدخول أو من "Account".<br>
   لتسطيب الـ APK على أندرويد: افتح الملف بعد التحميل ووافق على "التثبيت من مصادر غير معروفة".</p>
 
   <footer>
-    <a class="btn alt" href="https://github.com/aydarouska/delivery-app">الكود على GitHub</a>
+    <a class="btn alt" href="https://github.com/aydarouska/delivery-app"><span lang="en">Code on GitHub</span><span lang="ar">الكود على GitHub</span></a>
   </footer>
 </main>
+<script>
+  // English by default; the visitor's choice is remembered.
+  const root = document.documentElement, button = document.getElementById('lang');
+  function setLang(lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    button.textContent = lang === 'ar' ? 'English' : 'العربية';
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+  button.addEventListener('click', () => setLang(root.lang === 'ar' ? 'en' : 'ar'));
+  let saved = 'en';
+  try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+  setLang(saved === 'ar' ? 'ar' : 'en');
+</script>
 </body>
 </html>
