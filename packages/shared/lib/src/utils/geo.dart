@@ -14,7 +14,7 @@ double pathKm(List<LatLng> points) {
 /// Rough ETA for a motorbike in the city.
 ///
 /// Straight-line distance × 1.3 (streets aren't straight) at ~25 km/h,
-/// never less than 1 minute. Good enough for a "يوصل خلال" estimate
+/// never less than 1 minute. Good enough for an "arrives in" estimate
 /// without paying for a routing API.
 int estimateEtaMinutes(List<LatLng> points, {double kmh = 25}) {
   final km = pathKm(points) * 1.3;

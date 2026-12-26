@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Creates the three demo accounts and links the restaurant owner to
- * "بيت المشويات". Safe to run more than once.
+ * the demo grill restaurant ("Beit El Mashweyat"). Safe to run more than once.
  *
  * Usage (from repo root):
  *   cd scripts && npm install

@@ -27,7 +27,7 @@ supabase/.temp
 # Node (seed script)
 node_modules/
 
-# ===== أسرار ومفاتيح — ماتترفعش على GitHub أبداً =====
+# ===== Secrets and keys: never push these to GitHub =====
 env.json
 .env
 .env.*
