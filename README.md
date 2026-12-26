@@ -33,6 +33,8 @@ Demo accounts (password `Demo@12345`): `customer@demo.app` · `driver@demo.app` 
 
 A production-style food-delivery system with a customer app, a driver app and a restaurant web dashboard. It covers real-time order flow, live driver tracking, online payments with verified webhooks, and push notifications. The interface is available in English (default) and Arabic with full right-to-left layout. Users switch on the login screen or in their account, and the choice is saved on the device.
 
+**Platforms:** the customer and driver apps share one Flutter codebase for **Android and iOS**; the restaurant dashboard runs on the **web**. The ready-to-install demo is an Android APK. Building for iPhone needs a Mac with Xcode and an Apple signing account.
+
 ---
 
 ## ✨ Features
@@ -285,6 +287,8 @@ Ratings and reviews · promo codes · multiple delivery zones and dynamic fees �
 - 📱 **العميل:** يتصفح المطاعم، ويطلب، ويشوف المندوب وهو بيتحرك على الخريطة.
 - 🛵 **المندوب:** يستلم التوصيلة، ويبعت موقعه، ويتابع أرباحه.
 - 🖥️ **المطعم (ويب):** يقبل الطلبات، ويحضّرها، ويدير المنيو.
+
+**بيشتغل على إيه؟** تطبيق العميل والمندوب كود واحد بـ Flutter لأندرويد وآيفون (iOS)، ولوحة المطعم ويب. النسخة الجاهزة للتحميل APK لأندرويد، وبناء نسخة الآيفون محتاج ماك وXcode وحساب Apple للتوقيع.
 
 ### الأوردر بيمشي إزاي؟
 
