@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛵 Delivery Platform — Customer · Driver · Restaurant
+<img src="design/icons/customer.svg" width="88" alt="Customer app icon"> <img src="design/icons/driver.svg" width="88" alt="Driver app icon"> <img src="design/icons/restaurant.svg" width="88" alt="Restaurant dashboard icon">
+
+# Delivery Platform — Customer · Driver · Restaurant
 
 **A food-delivery system built with Flutter and Supabase: three apps, one codebase.**
 
