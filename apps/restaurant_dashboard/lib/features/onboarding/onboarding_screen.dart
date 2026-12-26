@@ -65,7 +65,7 @@ class OnboardingScreen extends ConsumerWidget {
                               minOrder: d.minOrder,
                               etaMinutes: d.etaMinutes,
                             );
-                        ref.invalidate(myRestaurantProvider);
+                        ref.invalidate(myRestaurantsProvider);
                       },
                     ),
                   ],

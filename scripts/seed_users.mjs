@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Creates the three demo accounts and links the restaurant owner to
- * the demo grill restaurant ("Beit El Mashweyat"). Safe to run more than once.
+ * Creates the three demo accounts and gives the restaurant account every
+ * restaurant that has no owner yet, so each demo order can be handled.
+ * Safe to run more than once.
  *
  * Usage (from repo root):
  *   cd scripts && npm install
@@ -24,12 +25,11 @@ const admin = createClient(url, serviceKey, {
 });
 
 const PASSWORD = 'Demo@12345';
-const DEMO_RESTAURANT_ID = '11111111-1111-1111-1111-111111111111';
 
 const users = [
-  { email: 'customer@demo.app', role: 'customer', full_name: 'أحمد العميل', phone: '01000000001' },
-  { email: 'driver@demo.app', role: 'driver', full_name: 'محمود المندوب', phone: '01000000002' },
-  { email: 'restaurant@demo.app', role: 'restaurant', full_name: 'بيت المشويات', phone: '01000000003' },
+  { email: 'customer@demo.app', role: 'customer', full_name: 'Carlos García', phone: '+34 600 000 001' },
+  { email: 'driver@demo.app', role: 'driver', full_name: 'Lucía Fernández', phone: '+34 600 000 002' },
+  { email: 'restaurant@demo.app', role: 'restaurant', full_name: 'Madrid Demo Manager', phone: '+34 600 000 003' },
 ];
 
 async function findUserByEmail(email) {
@@ -64,9 +64,9 @@ for (const user of users) {
 const { error: linkError } = await admin
   .from('restaurants')
   .update({ owner_id: ids.restaurant })
-  .eq('id', DEMO_RESTAURANT_ID);
+  .is('owner_id', null);
 if (linkError) throw linkError;
-console.log('✓ restaurant@demo.app now owns "بيت المشويات"');
+console.log('✓ restaurant@demo.app manages all demo restaurants');
 
 console.log(`\nDemo accounts ready (password for all: ${PASSWORD})`);
 for (const user of users) console.log(`  ${user.role.padEnd(10)} ${user.email}`);

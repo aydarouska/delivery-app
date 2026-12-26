@@ -8,8 +8,10 @@ final _money = NumberFormat.decimalPatternDigits(
   decimalDigits: 2,
 );
 
-/// `125.5` → `125.50 EGP`, with the configured currency in the current language.
+/// `125.5` → `€125.50` in English and `125.50 €` in Arabic.
 String formatMoney(num value) {
+  final amount = _money.format(value);
+  if (AppConfig.currency == 'EUR') return tr('€$amount', '$amount €');
   final symbol = switch (AppConfig.currency) {
     'EGP' => tr('EGP', 'ج.م'),
     'SAR' => tr('SAR', 'ر.س'),
@@ -17,7 +19,7 @@ String formatMoney(num value) {
     'USD' => r'$',
     _ => AppConfig.currency,
   };
-  return '${_money.format(value)} $symbol';
+  return '$amount $symbol';
 }
 
 String formatTime(DateTime date) => DateFormat('hh:mm a', 'en').format(date);

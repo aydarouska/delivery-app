@@ -113,6 +113,21 @@ class OrderRepository {
             .toList(),
       );
 
+  /// Dashboard: orders of all given branches still waiting to be accepted.
+  Stream<List<Order>> watchNewOrders(List<String> restaurantIds) => _client
+      .from('orders')
+      .stream(primaryKey: ['id'])
+      .inFilter('restaurant_id', restaurantIds)
+      .asyncMap((_) async {
+        final rows = await _client
+            .from('orders')
+            .select(Order.selectQuery)
+            .inFilter('restaurant_id', restaurantIds)
+            .eq('status', OrderStatus.placed.value)
+            .order('created_at', ascending: false);
+        return rows.map(Order.fromJson).toList();
+      });
+
   /// Driver: orders accepted by a restaurant that no driver has claimed yet.
   Stream<List<Order>> watchAvailableDeliveries() => _client
       .from('orders')

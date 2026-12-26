@@ -13,10 +13,10 @@ class AppConfig {
     'STRIPE_PUBLISHABLE_KEY',
   );
 
-  /// ISO currency code used for display and payments (e.g. EGP, SAR, USD).
+  /// ISO currency code used for display and payments (e.g. EUR, USD, EGP).
   static const currency = String.fromEnvironment(
     'CURRENCY',
-    defaultValue: 'EGP',
+    defaultValue: 'EUR',
   );
 
   /// OpenStreetMap-compatible tile server. The default needs no API key.
@@ -25,9 +25,9 @@ class AppConfig {
     defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   );
 
-  /// Default map center (Cairo) used before a real location is known.
-  static const defaultLat = 30.0444;
-  static const defaultLng = 31.2357;
+  /// Default map center (Madrid, Puerta del Sol) used before a real location is known.
+  static const defaultLat = 40.4168;
+  static const defaultLng = -3.7038;
 
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

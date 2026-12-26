@@ -10,7 +10,7 @@ class MenuScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final restaurant = ref.watch(myRestaurantProvider).value;
+    final restaurant = ref.watch(myRestaurantProvider);
     if (restaurant == null) return const SizedBox.shrink();
     final menu = ref.watch(dashboardMenuProvider(restaurant.id));
 

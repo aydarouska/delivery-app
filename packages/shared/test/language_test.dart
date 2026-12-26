@@ -61,14 +61,14 @@ void main() {
   });
 
   test('money, status and time follow the language', () async {
-    expect(formatMoney(125.5), '125.50 EGP');
+    expect(formatMoney(125.5), '€125.50');
     expect(OrderStatus.placed.label, 'New order');
     expect(
       timeAgo(DateTime.now().subtract(const Duration(minutes: 5))),
       '5 min ago',
     );
     await appLanguage.select(AppLanguage.arabic);
-    expect(formatMoney(125.5), '125.50 ج.م');
+    expect(formatMoney(125.5), '125.50 €');
     expect(OrderStatus.placed.label, 'طلب جديد');
   });
 

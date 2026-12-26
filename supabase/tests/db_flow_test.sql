@@ -148,4 +148,17 @@ select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 select pg_temp.expect_error($$insert into restaurants (owner_id, name, lat, lng) values (auth.uid(), 'Fake', 1, 1)$$,
   'customers cannot create restaurants');
 
+-- ---------- one owner, several branches ----------
+reset role;
+update restaurants set owner_id = 'aaaaaaaa-0000-0000-0000-000000000003' where name like 'KFC - %';
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000003');
+select pg_temp.expect((select count(*) from restaurants where owner_id = auth.uid()) = 3, 'owner manages several branches');
+update menu_items set is_available = false
+  where restaurant_id = (select id from restaurants where name = 'KFC - Sol') and name = 'Fries';
+select pg_temp.expect((select not is_available from menu_items m join restaurants r on r.id = m.restaurant_id
+  where r.name = 'KFC - Sol' and m.name = 'Fries'), 'owner edits the menu of a second branch');
+select pg_temp.expect_error($$insert into restaurants (owner_id, name, lat, lng) values (auth.uid(), 'Second', 1, 1)$$,
+  'owner cannot create a second restaurant from the app');
+
 reset role;

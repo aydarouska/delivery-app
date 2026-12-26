@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared/shared.dart';
 
+import 'features/branches/branch_picker.dart';
 import 'features/menu/menu_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/orders/orders_board_screen.dart';
@@ -62,18 +63,19 @@ class _DashboardShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final restaurant = ref.watch(myRestaurantProvider);
-    return restaurant.when(
+    listenForNewOrders(context, ref);
+    final branches = ref.watch(myRestaurantsProvider);
+    return branches.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
         body: ErrorView(
           message: friendlyError(e),
-          onRetry: () => ref.invalidate(myRestaurantProvider),
+          onRetry: () => ref.invalidate(myRestaurantsProvider),
         ),
       ),
-      data: (r) {
-        if (r == null) return const OnboardingScreen();
+      data: (list) {
+        if (list.isEmpty) return const OnboardingScreen();
         final wide = MediaQuery.sizeOf(context).width >= 720;
         final index = _tabs.indexOf(location).clamp(0, 2);
         void go(int i) => context.go(_tabs[i]);
@@ -108,33 +110,7 @@ class _DashboardShell extends ConsumerWidget {
                 selectedIndex: index,
                 onDestinationSelected: go,
                 labelType: NavigationRailLabelType.all,
-                leading: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      CircleAvatar(
-                        radius: 24,
-                        child: Text(
-                          r.name.characters.first,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      SizedBox(
-                        width: 80,
-                        child: Text(
-                          r.name,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                leading: const BranchRailHeader(),
                 trailing: const Padding(
                   padding: EdgeInsets.only(top: 16),
                   child: LanguageToggleButton(),

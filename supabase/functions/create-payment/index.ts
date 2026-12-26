@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     }
 
     const amount = toMinorUnits(order.total);
-    const currency = (Deno.env.get('CURRENCY') ?? 'EGP').toUpperCase();
+    const currency = (Deno.env.get('CURRENCY') ?? 'EUR').toUpperCase();
 
     if (order.payment_method === 'stripe') {
       const intent = await createStripeIntent(order.id, amount, currency);

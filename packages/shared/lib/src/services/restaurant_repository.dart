@@ -27,16 +27,16 @@ class RestaurantRepository {
     return Restaurant.fromJson(row);
   }
 
-  /// The restaurant owned by the signed-in user (dashboard), or null.
-  Future<Restaurant?> fetchMyRestaurant() async {
+  /// Every branch the signed-in user manages (dashboard), sorted by name.
+  Future<List<Restaurant>> fetchMyRestaurants() async {
     final uid = _client.auth.currentUser?.id;
-    if (uid == null) return null;
-    final row = await _client
+    if (uid == null) return const [];
+    final rows = await _client
         .from('restaurants')
         .select()
         .eq('owner_id', uid)
-        .maybeSingle();
-    return row == null ? null : Restaurant.fromJson(row);
+        .order('name', ascending: true);
+    return rows.map(Restaurant.fromJson).toList();
   }
 
   Future<Restaurant> createMyRestaurant({

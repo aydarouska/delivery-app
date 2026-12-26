@@ -112,7 +112,7 @@ stateDiagram-v2
 │   ├── migrations/            # schema, business logic (RPC), RLS + realtime, push trigger
 │   ├── functions/             # Edge Functions (Deno/TypeScript) + tests
 │   ├── tests/                 # end-to-end SQL tests (32 checks), run in CI
-│   └── seed.sql               # 4 demo restaurants with menus
+│   └── seed.sql               # 15 Madrid places, 10 items each
 ├── scripts/seed_users.mjs     # creates the 3 demo accounts
 ├── env.example.json           # app config (copy to env.json)
 └── .github/workflows/ci.yml   # analyze, test, build web, DB tests, Deno checks
@@ -138,7 +138,7 @@ npx supabase link --project-ref <your-project-ref>
 npx supabase db push            # applies supabase/migrations
 ```
 
-Then open **SQL Editor** in the Supabase dashboard and run [`supabase/seed.sql`](supabase/seed.sql) (demo restaurants and menus).
+Then open **SQL Editor** in the Supabase dashboard and run [`supabase/seed.sql`](supabase/seed.sql) (15 places in Madrid with menus, prices in euros).
 
 > For quick testing, turn off **Authentication → Sign In / Providers → Email → Confirm email**, so new sign-ups can log in right away.
 
@@ -153,7 +153,7 @@ SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service-role-k
 |---|---|---|
 | Customer | `customer@demo.app` | `Demo@12345` |
 | Driver | `driver@demo.app` | `Demo@12345` |
-| Restaurant (owns "بيت المشويات") | `restaurant@demo.app` | `Demo@12345` |
+| Restaurant (manages all branches) | `restaurant@demo.app` | `Demo@12345` |
 
 Every login screen also has a **"Try the demo account"** button that fills these in.
 
@@ -174,8 +174,8 @@ VS Code users: the three launch configurations are ready in `.vscode/launch.json
 
 ### 5. Try the full flow in 2 minutes
 
-1. **Customer:** open "بيت المشويات", add items, pay cash, place the order.
-2. **Restaurant:** the order pops up on the board → *Accept* → *Start preparing*.
+1. **Customer:** open any place, for example "KFC - Sol", add items, pay cash, place the order.
+2. **Restaurant:** a "New order" alert appears → *View* opens that branch → *Accept* → *Start preparing*.
 3. **Driver:** the order shows under "Available orders" → *Accept delivery*.
 4. **Restaurant:** *Order ready*. **Driver:** *I picked up the order*.
 5. On the driver's delivery screen tap **▶ (route simulator)** — the customer's map shows the driver moving live, with an ETA.

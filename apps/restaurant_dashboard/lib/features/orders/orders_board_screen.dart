@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 
 import '../../providers.dart';
+import '../branches/branch_picker.dart';
 
 /// Kanban board of live orders. New orders appear instantly via Realtime.
 class OrdersBoardScreen extends ConsumerWidget {
@@ -11,34 +11,17 @@ class OrdersBoardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final restaurant = ref.watch(myRestaurantProvider).value;
+    final restaurant = ref.watch(myRestaurantProvider);
     if (restaurant == null) return const SizedBox.shrink();
     final ordersProvider = restaurantOrdersProvider(restaurant.id);
-
-    // Alert when a brand-new order arrives.
-    ref.listen(ordersProvider, (previous, next) {
-      final before = previous?.value?.map((o) => o.id).toSet();
-      final now = next.value;
-      if (before == null || now == null) return;
-      final fresh = now.where(
-        (o) => o.status == OrderStatus.placed && !before.contains(o.id),
-      );
-      if (fresh.isNotEmpty) {
-        SystemSound.play(SystemSoundType.alert);
-        showSnack(
-          context,
-          tr(
-            '🔔 New order ${shortId(fresh.first.id)}',
-            '🔔 وصل طلب جديد ${shortId(fresh.first.id)}',
-          ),
-        );
-      }
-    });
 
     final orders = ref.watch(ordersProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('Orders', 'الطلبات')),
+        // Wide screens have the picker in the side bar instead.
+        title: MediaQuery.sizeOf(context).width < 720
+            ? const BranchButton()
+            : Text(tr('Orders', 'الطلبات')),
         actions: [
           _OpenSwitch(restaurant: restaurant),
           const SizedBox(width: 12),
@@ -79,7 +62,7 @@ class _OpenSwitch extends ConsumerWidget {
             await ref
                 .read(restaurantRepositoryProvider)
                 .setOpen(restaurant.id, v);
-            ref.invalidate(myRestaurantProvider);
+            ref.invalidate(myRestaurantsProvider);
           },
         ),
       ],

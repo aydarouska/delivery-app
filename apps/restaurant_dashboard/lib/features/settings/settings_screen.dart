@@ -10,7 +10,7 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final restaurant = ref.watch(myRestaurantProvider).value;
+    final restaurant = ref.watch(myRestaurantProvider);
     if (restaurant == null) return const SizedBox.shrink();
     return Scaffold(
       appBar: AppBar(
@@ -61,7 +61,7 @@ class SettingsScreen extends ConsumerWidget {
                                 rating: restaurant.rating,
                               ),
                             );
-                        ref.invalidate(myRestaurantProvider);
+                        ref.invalidate(myRestaurantsProvider);
                         if (context.mounted) {
                           showSnack(
                             context,
