@@ -40,7 +40,10 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
       if (next == OrderStatus.delivered) {
         ref.read(locationTrackerProvider).stop();
         if (mounted) {
-          showSnack(context, 'عاش! التوصيلة خلصت 🎉');
+          showSnack(
+            context,
+            tr('Great job! Delivery completed 🎉', 'عاش! التوصيلة خلصت 🎉'),
+          );
           context.go('/');
         }
       }
@@ -53,20 +56,28 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
   void _openNavigation(LatLng target) {
     final uri = Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=${target.latitude},${target.longitude}&travelmode=driving');
+      'https://www.google.com/maps/dir/?api=1&destination=${target.latitude},${target.longitude}&travelmode=driving',
+    );
     launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   void _simulate(Order order) {
     final tracker = ref.read(locationTrackerProvider);
     final r = order.restaurant!;
-    final start = tracker.position ??
+    final start =
+        tracker.position ??
         LatLng(r.lat + 0.012, r.lng - 0.012); // ~1.5 km away
     final route = order.status == OrderStatus.pickedUp
         ? [start, order.destination]
         : [start, r.location, order.destination];
     tracker.simulate(order.id, route);
-    showSnack(context, 'بدأت محاكاة الحركة على الخريطة');
+    showSnack(
+      context,
+      tr(
+        'Route simulation started on the map',
+        'بدأت محاكاة الحركة على الخريطة',
+      ),
+    );
   }
 
   @override
@@ -76,18 +87,27 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('توصيلة ${shortId(widget.orderId)}'),
+        title: Text(
+          tr(
+            'Delivery ${shortId(widget.orderId)}',
+            'توصيلة ${shortId(widget.orderId)}',
+          ),
+        ),
         actions: [
           order.maybeWhen(
             data: (o) => o.status.isActive
                 ? IconButton(
-                    tooltip: 'محاكاة الحركة (للتجربة)',
-                    icon: Icon(tracker.isSimulating
-                        ? Icons.pause_circle
-                        : Icons.play_circle_outline),
-                    onPressed: () => tracker.isSimulating
-                        ? tracker.stop()
-                        : _simulate(o),
+                    tooltip: tr(
+                      'Simulate the route (demo)',
+                      'محاكاة الحركة (للتجربة)',
+                    ),
+                    icon: Icon(
+                      tracker.isSimulating
+                          ? Icons.pause_circle
+                          : Icons.play_circle_outline,
+                    ),
+                    onPressed: () =>
+                        tracker.isSimulating ? tracker.stop() : _simulate(o),
                   )
                 : const SizedBox.shrink(),
             orElse: () => const SizedBox.shrink(),
@@ -114,52 +134,78 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
-                  boxShadow: const [BoxShadow(blurRadius: 12, color: Colors.black12)],
+                  boxShadow: const [
+                    BoxShadow(blurRadius: 12, color: Colors.black12),
+                  ],
                 ),
                 child: SafeArea(
                   top: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(children: [
-                        StatusChip(status: o.status),
-                        const Spacer(),
-                        if (tracker.isTracking)
-                          const Row(children: [
-                            Icon(Icons.gps_fixed, size: 16, color: Colors.green),
-                            SizedBox(width: 4),
-                            Text('موقعك بيتشارك', style: TextStyle(fontSize: 12)),
-                          ]),
-                      ]),
+                      Row(
+                        children: [
+                          StatusChip(status: o.status),
+                          const Spacer(),
+                          if (tracker.isTracking)
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.gps_fixed,
+                                  size: 16,
+                                  color: Colors.green,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  tr('Sharing your location', 'موقعك بيتشارك'),
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(
-                          goingToRestaurant ? Icons.storefront : Icons.home_rounded,
-                          color: goingToRestaurant ? Colors.deepOrange : Colors.green,
+                          goingToRestaurant
+                              ? Icons.storefront
+                              : Icons.home_rounded,
+                          color: goingToRestaurant
+                              ? Colors.deepOrange
+                              : Colors.green,
                         ),
                         title: Text(
                           goingToRestaurant
-                              ? 'استلم من: ${r.name}'
-                              : 'سلّم لـ: ${o.customer?.fullName ?? 'العميل'}',
+                              ? tr(
+                                  'Pick up from: ${r.name}',
+                                  'استلم من: ${r.name}',
+                                )
+                              : tr('Deliver to: ', 'سلّم لـ: ') +
+                                    (o.customer?.fullName ??
+                                        tr('Customer', 'العميل')),
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
-                        subtitle: Text(goingToRestaurant ? r.address : o.deliveryAddress),
+                        subtitle: Text(
+                          goingToRestaurant ? r.address : o.deliveryAddress,
+                        ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton.filledTonal(
-                              tooltip: 'افتح الملاحة',
+                              tooltip: tr('Open navigation', 'افتح الملاحة'),
                               icon: const Icon(Icons.navigation),
                               onPressed: () => _openNavigation(
-                                  goingToRestaurant ? r.location : o.destination),
+                                goingToRestaurant ? r.location : o.destination,
+                              ),
                             ),
                             if (o.customer?.phone != null)
                               IconButton.filledTonal(
-                                tooltip: 'كلّم العميل',
+                                tooltip: tr('Call the customer', 'كلّم العميل'),
                                 icon: const Icon(Icons.call),
                                 onPressed: () => launchUrl(
-                                    Uri(scheme: 'tel', path: o.customer!.phone)),
+                                  Uri(scheme: 'tel', path: o.customer!.phone),
+                                ),
                               ),
                           ],
                         ),
@@ -173,7 +219,10 @@ class _ActiveDeliveryScreenState extends ConsumerState<ActiveDeliveryScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Text(
-                            'حصّل من العميل ${formatMoney(o.total)} كاش',
+                            tr(
+                              'Collect ${formatMoney(o.total)} in cash from the customer',
+                              'حصّل من العميل ${formatMoney(o.total)} كاش',
+                            ),
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -207,23 +256,27 @@ class _ActionButton extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     return switch (order.status) {
-      OrderStatus.accepted || OrderStatus.preparing => const FilledButton(
-          onPressed: null,
-          child: Text('مستني المطعم يجهز الطلب...'),
+      OrderStatus.accepted || OrderStatus.preparing => FilledButton(
+        onPressed: null,
+        child: Text(
+          tr('Waiting for the restaurant...', 'مستني المطعم يجهز الطلب...'),
         ),
+      ),
       OrderStatus.ready => FilledButton.icon(
-          onPressed: () => onAdvance(order, OrderStatus.pickedUp),
-          icon: const Icon(Icons.shopping_bag),
-          label: const Text('استلمت الطلب من المطعم'),
-        ),
+        onPressed: () => onAdvance(order, OrderStatus.pickedUp),
+        icon: const Icon(Icons.shopping_bag),
+        label: Text(tr('I picked up the order', 'استلمت الطلب من المطعم')),
+      ),
       OrderStatus.pickedUp => FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: Colors.green),
-          onPressed: () => onAdvance(order, OrderStatus.delivered),
-          icon: const Icon(Icons.check_circle),
-          label: const Text('تم التوصيل للعميل'),
-        ),
-      OrderStatus.delivered => const FilledButton(
-          onPressed: null, child: Text('التوصيلة خلصت ✅')),
+        style: FilledButton.styleFrom(backgroundColor: Colors.green),
+        onPressed: () => onAdvance(order, OrderStatus.delivered),
+        icon: const Icon(Icons.check_circle),
+        label: Text(tr('Delivered to the customer', 'تم التوصيل للعميل')),
+      ),
+      OrderStatus.delivered => FilledButton(
+        onPressed: null,
+        child: Text(tr('Delivery completed ✅', 'التوصيلة خلصت ✅')),
+      ),
       _ => FilledButton(onPressed: null, child: Text(order.status.label)),
     };
   }

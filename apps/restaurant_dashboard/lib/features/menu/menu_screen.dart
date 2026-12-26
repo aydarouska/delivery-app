@@ -15,20 +15,24 @@ class MenuScreen extends ConsumerWidget {
     final menu = ref.watch(dashboardMenuProvider(restaurant.id));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المنيو')),
+      appBar: AppBar(title: Text(tr('Menu', 'المنيو'))),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showMenuItemDialog(context, ref, restaurantId: restaurant.id),
+        onPressed: () =>
+            showMenuItemDialog(context, ref, restaurantId: restaurant.id),
         icon: const Icon(Icons.add),
-        label: const Text('صنف جديد'),
+        label: Text(tr('New item', 'صنف جديد')),
       ),
       body: AsyncValueView(
         value: menu,
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.restaurant_menu,
-              title: 'المنيو فاضي',
-              subtitle: 'ضيف أول صنف من الزرار تحت',
+              title: tr('The menu is empty', 'المنيو فاضي'),
+              subtitle: tr(
+                'Add your first item with the button below',
+                'ضيف أول صنف من الزرار تحت',
+              ),
             );
           }
           final byCategory = <String, List<MenuItem>>{};
@@ -41,8 +45,13 @@ class MenuScreen extends ConsumerWidget {
               for (final entry in byCategory.entries) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text(entry.key,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    entry.key,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
                 for (final item in entry.value)
                   Padding(
@@ -67,15 +76,28 @@ class _MenuRow extends ConsumerWidget {
     final repo = ref.read(restaurantRepositoryProvider);
     return Card(
       child: ListTile(
-        leading: NetImage(url: item.imageUrl, width: 52, height: 52, icon: Icons.lunch_dining),
-        title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text('${formatMoney(item.price)}\n${item.description}', maxLines: 2),
+        leading: NetImage(
+          url: item.imageUrl,
+          width: 52,
+          height: 52,
+          icon: Icons.lunch_dining,
+        ),
+        title: Text(
+          item.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          '${formatMoney(item.price)}\n${item.description}',
+          maxLines: 2,
+        ),
         isThreeLine: true,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Tooltip(
-              message: item.isAvailable ? 'متاح' : 'مش متاح',
+              message: item.isAvailable
+                  ? tr('Available', 'متاح')
+                  : tr('Unavailable', 'مش متاح'),
               child: Switch(
                 value: item.isAvailable,
                 onChanged: (v) => repo.setItemAvailability(item.id, v),
@@ -83,8 +105,12 @@ class _MenuRow extends ConsumerWidget {
             ),
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              onPressed: () => showMenuItemDialog(context, ref,
-                  restaurantId: item.restaurantId, existing: item),
+              onPressed: () => showMenuItemDialog(
+                context,
+                ref,
+                restaurantId: item.restaurantId,
+                existing: item,
+              ),
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline),
@@ -92,10 +118,18 @@ class _MenuRow extends ConsumerWidget {
                 final ok = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: Text('تمسح "${item.name}"؟'),
+                    title: Text(
+                      tr('Delete "${item.name}"?', 'تمسح "${item.name}"؟'),
+                    ),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لأ')),
-                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('امسح')),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(tr('No', 'لأ')),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(tr('Delete', 'امسح')),
+                      ),
                     ],
                   ),
                 );
@@ -103,7 +137,9 @@ class _MenuRow extends ConsumerWidget {
                   try {
                     await repo.deleteMenuItem(item.id);
                   } catch (e) {
-                    if (context.mounted) showSnack(context, friendlyError(e), error: true);
+                    if (context.mounted) {
+                      showSnack(context, friendlyError(e), error: true);
+                    }
                   }
                 }
               },
@@ -123,7 +159,8 @@ Future<void> showMenuItemDialog(
 }) {
   return showDialog(
     context: context,
-    builder: (_) => _MenuItemDialog(restaurantId: restaurantId, existing: existing),
+    builder: (_) =>
+        _MenuItemDialog(restaurantId: restaurantId, existing: existing),
   );
 }
 
@@ -140,7 +177,9 @@ class _MenuItemDialogState extends ConsumerState<_MenuItemDialog> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _desc = TextEditingController(text: widget.existing?.description);
-  late final _price = TextEditingController(text: widget.existing?.price.toStringAsFixed(2));
+  late final _price = TextEditingController(
+    text: widget.existing?.price.toStringAsFixed(2),
+  );
   late final _category = TextEditingController(text: widget.existing?.category);
   late final _image = TextEditingController(text: widget.existing?.imageUrl);
   bool _saving = false;
@@ -162,7 +201,9 @@ class _MenuItemDialogState extends ConsumerState<_MenuItemDialog> {
       name: _name.text.trim(),
       description: _desc.text.trim(),
       price: double.parse(_price.text.trim()),
-      category: _category.text.trim().isEmpty ? 'أخرى' : _category.text.trim(),
+      category: _category.text.trim().isEmpty
+          ? tr('Other', 'أخرى')
+          : _category.text.trim(),
       imageUrl: _image.text.trim().isEmpty ? null : _image.text.trim(),
       isAvailable: widget.existing?.isAvailable ?? true,
     );
@@ -184,7 +225,11 @@ class _MenuItemDialogState extends ConsumerState<_MenuItemDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.existing == null ? 'صنف جديد' : 'تعديل الصنف'),
+      title: Text(
+        widget.existing == null
+            ? tr('New item', 'صنف جديد')
+            : tr('Edit item', 'تعديل الصنف'),
+      ),
       content: SizedBox(
         width: 420,
         child: Form(
@@ -195,40 +240,65 @@ class _MenuItemDialogState extends ConsumerState<_MenuItemDialog> {
               children: [
                 TextFormField(
                   controller: _name,
-                  decoration: const InputDecoration(labelText: 'اسم الصنف'),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                  decoration: InputDecoration(
+                    labelText: tr('Item name', 'اسم الصنف'),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? tr('Required', 'مطلوب')
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _desc,
-                  decoration: const InputDecoration(labelText: 'الوصف'),
+                  decoration: InputDecoration(
+                    labelText: tr('Description', 'الوصف'),
+                  ),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _price,
-                      decoration: const InputDecoration(labelText: 'السعر (${AppConfig.currency})'),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                      validator: (v) =>
-                          (double.tryParse(v ?? '') == null) ? 'سعر غير صحيح' : null,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _price,
+                        decoration: InputDecoration(
+                          labelText: tr(
+                            'Price (${AppConfig.currency})',
+                            'السعر (${AppConfig.currency})',
+                          ),
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ],
+                        validator: (v) => (double.tryParse(v ?? '') == null)
+                            ? tr('Enter a valid price', 'سعر غير صحيح')
+                            : null,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _category,
-                      decoration: const InputDecoration(labelText: 'القسم'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _category,
+                        decoration: InputDecoration(
+                          labelText: tr('Category', 'القسم'),
+                        ),
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _image,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'رابط الصورة (اختياري)'),
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      'Image link (optional)',
+                      'رابط الصورة (اختياري)',
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -236,11 +306,14 @@ class _MenuItemDialogState extends ConsumerState<_MenuItemDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr('Cancel', 'إلغاء')),
+        ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(100, 44)),
           onPressed: _saving ? null : _save,
-          child: const Text('حفظ'),
+          child: Text(tr('Save', 'حفظ')),
         ),
       ],
     );

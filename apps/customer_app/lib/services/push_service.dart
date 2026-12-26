@@ -6,8 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 
-final pushServiceProvider =
-    Provider((ref) => PushService(ref.watch(pushRepositoryProvider)));
+final pushServiceProvider = Provider(
+  (ref) => PushService(ref.watch(pushRepositoryProvider)),
+);
 
 /// Firebase Cloud Messaging.
 ///

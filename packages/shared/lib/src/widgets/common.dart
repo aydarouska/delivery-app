@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
+import '../l10n/server_messages.dart';
 import '../models/order_status.dart';
 
 /// Renders loading / error / data for an [AsyncValue] with consistent UI.
@@ -21,7 +23,8 @@ class AsyncValueView<T> extends StatelessWidget {
     return value.when(
       data: data,
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => ErrorView(message: '$error', onRetry: onRetry),
+      error: (error, _) =>
+          ErrorView(message: friendlyError(error), onRetry: onRetry),
     );
   }
 }
@@ -39,15 +42,24 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 56, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: 12),
-            const Text('حصلت مشكلة', style: TextStyle(fontSize: 18)),
+            Text(
+              tr('Something went wrong', 'حصلت مشكلة'),
+              style: const TextStyle(fontSize: 18),
+            ),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: const Text('حاول تاني')),
+              OutlinedButton(
+                onPressed: onRetry,
+                child: Text(tr('Try again', 'حاول تاني')),
+              ),
             ],
           ],
         ),
@@ -78,14 +90,18 @@ class EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 72, color: Colors.grey.shade400),
             const SizedBox(height: 16),
-            Text(title,
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             if (subtitle != null) ...[
               const SizedBox(height: 6),
-              Text(subtitle!,
-                  style: TextStyle(color: Colors.grey.shade600),
-                  textAlign: TextAlign.center),
+              Text(
+                subtitle!,
+                style: TextStyle(color: Colors.grey.shade600),
+                textAlign: TextAlign.center,
+              ),
             ],
           ],
         ),
@@ -112,9 +128,14 @@ class StatusChip extends StatelessWidget {
         children: [
           Icon(status.icon, size: 14, color: color),
           const SizedBox(width: 4),
-          Text(status.label,
-              style: TextStyle(
-                  color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+          Text(
+            status.label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -132,7 +153,7 @@ class OrderTimeline extends StatelessWidget {
     if (status == OrderStatus.cancelled) {
       return ListTile(
         leading: Icon(Icons.cancel, color: scheme.error),
-        title: const Text('تم إلغاء الطلب'),
+        title: Text(tr('Order cancelled', 'تم إلغاء الطلب')),
       );
     }
     final currentIndex = OrderStatus.timeline.indexOf(status);
@@ -177,11 +198,13 @@ class _TimelineRow extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Icon(done ? Icons.check : status.icon,
-                    size: 16, color: done ? scheme.onPrimary : Colors.grey),
+                child: Icon(
+                  done ? Icons.check : status.icon,
+                  size: 16,
+                  color: done ? scheme.onPrimary : Colors.grey,
+                ),
               ),
-              if (!isLast)
-                Expanded(child: Container(width: 2, color: color)),
+              if (!isLast) Expanded(child: Container(width: 2, color: color)),
             ],
           ),
           const SizedBox(width: 12),
@@ -226,8 +249,11 @@ class NetImage extends StatelessWidget {
       height: height,
       width: width,
       color: Theme.of(context).colorScheme.primaryContainer,
-      child: Icon(icon,
-          size: 36, color: Theme.of(context).colorScheme.onPrimaryContainer),
+      child: Icon(
+        icon,
+        size: 36,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
+      ),
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -247,25 +273,28 @@ class NetImage extends StatelessWidget {
 void showSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Theme.of(context).colorScheme.error : null,
-      behavior: SnackBarBehavior.floating,
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Theme.of(context).colorScheme.error : null,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
 }
 
-/// Converts Supabase/Postgres exceptions to a readable Arabic message.
+/// Converts Supabase/Postgres exceptions to a readable message in the current
+/// language.
 String friendlyError(Object error) {
   final text = error.toString();
   if (text.contains('Invalid login credentials')) {
-    return 'الإيميل أو الباسورد غلط';
+    return tr('Wrong email or password', 'الإيميل أو الباسورد غلط');
   }
   if (text.contains('User already registered')) {
-    return 'الإيميل ده متسجل قبل كده';
+    return tr('This email is already registered', 'الإيميل ده متسجل قبل كده');
   }
   if (text.contains('SocketException') || text.contains('Failed host')) {
-    return 'مفيش اتصال بالإنترنت';
+    return tr('No internet connection', 'مفيش اتصال بالإنترنت');
   }
   final match = RegExp(r'message: ([^,]+)').firstMatch(text);
-  return match?.group(1) ?? text;
+  return translateServerMessage(match?.group(1) ?? text);
 }

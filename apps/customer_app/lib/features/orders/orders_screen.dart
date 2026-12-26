@@ -12,16 +12,19 @@ class OrdersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(myOrdersProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('طلباتي')),
+      appBar: AppBar(title: Text(tr('My orders', 'طلباتي'))),
       body: AsyncValueView(
         value: orders,
         onRetry: () => ref.invalidate(myOrdersProvider),
         data: (list) {
           if (list.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.receipt_long_outlined,
-              title: 'لسه معملتش طلبات',
-              subtitle: 'اختار مطعم واطلب أول طلب ليك',
+              title: tr('No orders yet', 'لسه معملتش طلبات'),
+              subtitle: tr(
+                'Pick a restaurant and place your first order',
+                'اختار مطعم واطلب أول طلب ليك',
+              ),
             );
           }
           final active = list.where((o) => o.status.isActive).toList();
@@ -30,11 +33,11 @@ class OrdersScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               if (active.isNotEmpty) ...[
-                const _Header('طلبات جارية'),
+                _Header(tr('Active orders', 'طلبات جارية')),
                 for (final o in active) _OrderCard(o),
               ],
               if (past.isNotEmpty) ...[
-                const _Header('طلبات سابقة'),
+                _Header(tr('Past orders', 'طلبات سابقة')),
                 for (final o in past) _OrderCard(o),
               ],
             ],
@@ -50,10 +53,12 @@ class _Header extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 8),
-        child: Text(text,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-      );
+    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    ),
+  );
 }
 
 class _OrderCard extends StatelessWidget {
@@ -67,24 +72,33 @@ class _OrderCard extends StatelessWidget {
       child: Card(
         child: ListTile(
           onTap: () => context.push('/order/${order.id}'),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          title: Text(order.restaurant?.name ?? 'طلب',
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
+          ),
+          title: Text(
+            order.restaurant?.name ?? tr('Order', 'طلب'),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${shortId(order.id)} • ${order.itemCount} صنف • '
-                    '${timeAgo(order.createdAt)}'),
+                Text(
+                  '${shortId(order.id)} • '
+                  '${tr(order.itemCount == 1 ? '1 item' : '${order.itemCount} items', '${order.itemCount} صنف')} • '
+                  '${timeAgo(order.createdAt)}',
+                ),
                 const SizedBox(height: 6),
                 StatusChip(status: order.status),
               ],
             ),
           ),
-          trailing: Text(formatMoney(order.total),
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          trailing: Text(
+            formatMoney(order.total),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
       ),
     );

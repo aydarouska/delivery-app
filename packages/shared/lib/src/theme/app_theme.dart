@@ -67,9 +67,8 @@ class AppTheme {
     );
   }
 
-  /// Arabic, right-to-left UI.
-  static const locale = Locale('ar');
-  static const supportedLocales = [Locale('ar'), Locale('en')];
+  /// English (default) and Arabic. Arabic flips the UI to right-to-left.
+  static const supportedLocales = [Locale('en'), Locale('ar')];
   static const localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,

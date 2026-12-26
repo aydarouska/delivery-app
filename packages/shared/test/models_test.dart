@@ -21,9 +21,20 @@ void main() {
       'created_at': '2026-11-30T10:00:00Z',
       'updated_at': '2026-11-30T10:05:00Z',
       'order_items': [
-        {'id': 'i1', 'menu_item_id': 'm1', 'name': 'كفتة', 'unit_price': 130, 'quantity': 2},
+        {
+          'id': 'i1',
+          'menu_item_id': 'm1',
+          'name': 'كفتة',
+          'unit_price': 130,
+          'quantity': 2,
+        },
       ],
-      'restaurant': {'name': 'بيت المشويات', 'address': 'x', 'lat': 30.05, 'lng': 31.21},
+      'restaurant': {
+        'name': 'بيت المشويات',
+        'address': 'x',
+        'lat': 30.05,
+        'lng': 31.21,
+      },
       'customer': {'full_name': 'أحمد', 'phone': '010'},
       'driver': null,
     };
@@ -57,7 +68,11 @@ void main() {
 
     test('only accepted/preparing/ready are claimable by drivers', () {
       final claimable = OrderStatus.values.where((s) => s.isClaimableByDriver);
-      expect(claimable, [OrderStatus.accepted, OrderStatus.preparing, OrderStatus.ready]);
+      expect(claimable, [
+        OrderStatus.accepted,
+        OrderStatus.preparing,
+        OrderStatus.ready,
+      ]);
     });
 
     test('delivered and cancelled are not active', () {

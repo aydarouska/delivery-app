@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../utils/json.dart';
+import '../l10n/app_language.dart';
 
 class Restaurant {
   const Restaurant({
@@ -38,35 +39,35 @@ class Restaurant {
   LatLng get location => LatLng(lat, lng);
 
   factory Restaurant.fromJson(Map<String, dynamic> json) => Restaurant(
-        id: json['id'] as String,
-        ownerId: json['owner_id'] as String?,
-        name: (json['name'] as String?) ?? '',
-        description: (json['description'] as String?) ?? '',
-        imageUrl: json['image_url'] as String?,
-        cuisine: json['cuisine'] as String?,
-        address: (json['address'] as String?) ?? '',
-        lat: toDouble(json['lat']),
-        lng: toDouble(json['lng']),
-        deliveryFee: toDouble(json['delivery_fee']),
-        minOrder: toDouble(json['min_order']),
-        etaMinutes: toInt(json['eta_minutes'], 30),
-        isOpen: (json['is_open'] as bool?) ?? true,
-        rating: toDouble(json['rating'], 4.5),
-      );
+    id: json['id'] as String,
+    ownerId: json['owner_id'] as String?,
+    name: (json['name'] as String?) ?? '',
+    description: (json['description'] as String?) ?? '',
+    imageUrl: json['image_url'] as String?,
+    cuisine: json['cuisine'] as String?,
+    address: (json['address'] as String?) ?? '',
+    lat: toDouble(json['lat']),
+    lng: toDouble(json['lng']),
+    deliveryFee: toDouble(json['delivery_fee']),
+    minOrder: toDouble(json['min_order']),
+    etaMinutes: toInt(json['eta_minutes'], 30),
+    isOpen: (json['is_open'] as bool?) ?? true,
+    rating: toDouble(json['rating'], 4.5),
+  );
 
   Map<String, dynamic> toUpdateJson() => {
-        'name': name,
-        'description': description,
-        'image_url': imageUrl,
-        'cuisine': cuisine,
-        'address': address,
-        'lat': lat,
-        'lng': lng,
-        'delivery_fee': deliveryFee,
-        'min_order': minOrder,
-        'eta_minutes': etaMinutes,
-        'is_open': isOpen,
-      };
+    'name': name,
+    'description': description,
+    'image_url': imageUrl,
+    'cuisine': cuisine,
+    'address': address,
+    'lat': lat,
+    'lng': lng,
+    'delivery_fee': deliveryFee,
+    'min_order': minOrder,
+    'eta_minutes': etaMinutes,
+    'is_open': isOpen,
+  };
 }
 
 class MenuItem {
@@ -91,25 +92,25 @@ class MenuItem {
   final bool isAvailable;
 
   factory MenuItem.fromJson(Map<String, dynamic> json) => MenuItem(
-        id: json['id'] as String,
-        restaurantId: json['restaurant_id'] as String,
-        name: (json['name'] as String?) ?? '',
-        description: (json['description'] as String?) ?? '',
-        price: toDouble(json['price']),
-        category: (json['category'] as String?) ?? 'أخرى',
-        imageUrl: json['image_url'] as String?,
-        isAvailable: (json['is_available'] as bool?) ?? true,
-      );
+    id: json['id'] as String,
+    restaurantId: json['restaurant_id'] as String,
+    name: (json['name'] as String?) ?? '',
+    description: (json['description'] as String?) ?? '',
+    price: toDouble(json['price']),
+    category: (json['category'] as String?) ?? tr('Other', 'أخرى'),
+    imageUrl: json['image_url'] as String?,
+    isAvailable: (json['is_available'] as bool?) ?? true,
+  );
 
   Map<String, dynamic> toWriteJson() => {
-        'restaurant_id': restaurantId,
-        'name': name,
-        'description': description,
-        'price': price,
-        'category': category,
-        'image_url': imageUrl,
-        'is_available': isAvailable,
-      };
+    'restaurant_id': restaurantId,
+    'name': name,
+    'description': description,
+    'price': price,
+    'category': category,
+    'image_url': imageUrl,
+    'is_available': isAvailable,
+  };
 
   MenuItem copyWith({
     String? name,
@@ -118,15 +119,14 @@ class MenuItem {
     String? category,
     String? imageUrl,
     bool? isAvailable,
-  }) =>
-      MenuItem(
-        id: id,
-        restaurantId: restaurantId,
-        name: name ?? this.name,
-        description: description ?? this.description,
-        price: price ?? this.price,
-        category: category ?? this.category,
-        imageUrl: imageUrl ?? this.imageUrl,
-        isAvailable: isAvailable ?? this.isAvailable,
-      );
+  }) => MenuItem(
+    id: id,
+    restaurantId: restaurantId,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    price: price ?? this.price,
+    category: category ?? this.category,
+    imageUrl: imageUrl ?? this.imageUrl,
+    isAvailable: isAvailable ?? this.isAvailable,
+  );
 }

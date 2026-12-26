@@ -13,14 +13,13 @@ class TrackingRepository {
     required double lng,
     double? heading,
     String? orderId,
-  }) =>
-      _client.from('driver_locations').upsert({
-        'driver_id': _client.auth.currentUser!.id,
-        'order_id': orderId,
-        'lat': lat,
-        'lng': lng,
-        'heading': heading,
-      });
+  }) => _client.from('driver_locations').upsert({
+    'driver_id': _client.auth.currentUser!.id,
+    'order_id': orderId,
+    'lat': lat,
+    'lng': lng,
+    'heading': heading,
+  });
 
   /// Live position of the driver assigned to [orderId].
   /// Emits `null` until the driver shares a location.

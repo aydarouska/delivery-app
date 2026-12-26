@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>مندوب التوصيل</string>
+	<string>Delivery Driver</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,9 +67,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>بنستخدم موقعك عشان العميل يتابع التوصيلة لايف</string>
+	<string>We use your location so the customer can follow the delivery live</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>بنحتاج الموقع في الخلفية عشان التتبع يفضل شغال وانت بتسوق</string>
+	<string>Background location keeps tracking on while you drive</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

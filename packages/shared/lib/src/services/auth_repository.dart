@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../l10n/app_language.dart';
 import '../models/profile.dart';
 
 class AuthRepository {
@@ -72,13 +73,18 @@ class AuthRoleException implements Exception {
 
   @override
   String toString() => actual == null
-      ? 'الحساب ده ملوش ملف شخصي'
-      : 'الحساب ده حساب ${actual!.label}، والتطبيق ده لـ${expected.label} بس';
+      ? tr('This account has no profile', 'الحساب ده ملوش ملف شخصي')
+      : tr(
+          'This is a ${actual!.label} account. This app is for ${expected.label} accounts only.',
+          'الحساب ده حساب ${actual!.label}، والتطبيق ده لـ${expected.label} بس',
+        );
 }
 
 class EmailConfirmationRequired implements Exception {
   const EmailConfirmationRequired();
   @override
-  String toString() =>
-      'اتبعتلك إيميل تأكيد. أكّد الإيميل وبعدين سجّل دخول.';
+  String toString() => tr(
+    'We sent you a confirmation email. Confirm it, then sign in.',
+    'اتبعتلك إيميل تأكيد. أكّد الإيميل وبعدين سجّل دخول.',
+  );
 }

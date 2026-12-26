@@ -21,17 +21,24 @@ class OrdersBoardScreen extends ConsumerWidget {
       final now = next.value;
       if (before == null || now == null) return;
       final fresh = now.where(
-          (o) => o.status == OrderStatus.placed && !before.contains(o.id));
+        (o) => o.status == OrderStatus.placed && !before.contains(o.id),
+      );
       if (fresh.isNotEmpty) {
         SystemSound.play(SystemSoundType.alert);
-        showSnack(context, '🔔 وصل طلب جديد ${shortId(fresh.first.id)}');
+        showSnack(
+          context,
+          tr(
+            '🔔 New order ${shortId(fresh.first.id)}',
+            '🔔 وصل طلب جديد ${shortId(fresh.first.id)}',
+          ),
+        );
       }
     });
 
     final orders = ref.watch(ordersProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الطلبات'),
+        title: Text(tr('Orders', 'الطلبات')),
         actions: [
           _OpenSwitch(restaurant: restaurant),
           const SizedBox(width: 12),
@@ -59,10 +66,13 @@ class _OpenSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
-        Text(restaurant.isOpen ? 'مفتوح' : 'مقفول',
-            style: TextStyle(
-                color: restaurant.isOpen ? Colors.green : Colors.grey,
-                fontWeight: FontWeight.w700)),
+        Text(
+          restaurant.isOpen ? tr('Open', 'مفتوح') : tr('Closed', 'مقفول'),
+          style: TextStyle(
+            color: restaurant.isOpen ? Colors.green : Colors.grey,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         Switch(
           value: restaurant.isOpen,
           onChanged: (v) async {
@@ -84,10 +94,12 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final today = orders.where((o) =>
-        o.createdAt.year == now.year &&
-        o.createdAt.month == now.month &&
-        o.createdAt.day == now.day);
+    final today = orders.where(
+      (o) =>
+          o.createdAt.year == now.year &&
+          o.createdAt.month == now.month &&
+          o.createdAt.day == now.day,
+    );
     final delivered = today.where((o) => o.status == OrderStatus.delivered);
     final revenue = delivered.fold<double>(0, (s, o) => s + o.subtotal);
     final active = orders.where((o) => o.status.isActive).length;
@@ -98,10 +110,26 @@ class _StatsRow extends StatelessWidget {
         spacing: 12,
         runSpacing: 12,
         children: [
-          _StatCard(Icons.today, 'طلبات النهارده', '${today.length}'),
-          _StatCard(Icons.pending_actions, 'طلبات جارية', '$active'),
-          _StatCard(Icons.check_circle, 'اتوصلت النهارده', '${delivered.length}'),
-          _StatCard(Icons.payments, 'مبيعات النهارده', formatMoney(revenue)),
+          _StatCard(
+            Icons.today,
+            tr('Orders today', 'طلبات النهارده'),
+            '${today.length}',
+          ),
+          _StatCard(
+            Icons.pending_actions,
+            tr('Active orders', 'طلبات جارية'),
+            '$active',
+          ),
+          _StatCard(
+            Icons.check_circle,
+            tr('Delivered today', 'اتوصلت النهارده'),
+            '${delivered.length}',
+          ),
+          _StatCard(
+            Icons.payments,
+            tr('Sales today', 'مبيعات النهارده'),
+            formatMoney(revenue),
+          ),
         ],
       ),
     );
@@ -133,12 +161,20 @@ class _StatCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label,
-                        style: TextStyle(
-                            color: Colors.grey.shade600, fontSize: 12)),
-                    Text(value,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -161,37 +197,55 @@ class _Board extends StatelessWidget {
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
     final columns = [
-      ('جديدة', Colors.blue, by({OrderStatus.placed})),
-      ('في المطبخ', Colors.orange,
-          by({OrderStatus.accepted, OrderStatus.preparing})),
-      ('جاهزة للاستلام', Colors.teal, by({OrderStatus.ready})),
-      ('مع المندوب', Colors.purple, by({OrderStatus.pickedUp})),
+      (tr('New', 'جديدة'), Colors.blue, by({OrderStatus.placed})),
+      (
+        tr('In the kitchen', 'في المطبخ'),
+        Colors.orange,
+        by({OrderStatus.accepted, OrderStatus.preparing}),
+      ),
+      (
+        tr('Ready for pickup', 'جاهزة للاستلام'),
+        Colors.teal,
+        by({OrderStatus.ready}),
+      ),
+      (
+        tr('With the driver', 'مع المندوب'),
+        Colors.purple,
+        by({OrderStatus.pickedUp}),
+      ),
     ];
 
-    return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 1100;
-      final children = [
-        for (final (title, color, list) in columns)
-          _Column(title: title, color: color, orders: list, width: wide ? null : 300),
-      ];
-      if (wide) {
-        return Padding(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 1100;
+        final children = [
+          for (final (title, color, list) in columns)
+            _Column(
+              title: title,
+              color: color,
+              orders: list,
+              width: wide ? null : 300,
+            ),
+        ];
+        if (wide) {
+          return Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final c in children) Expanded(child: c)],
+            ),
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.all(8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final c in children) Expanded(child: c)],
+            children: children,
           ),
         );
-      }
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.all(8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      );
-    });
+      },
+    );
   }
 }
 
@@ -222,15 +276,21 @@ class _Column extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
               const SizedBox(width: 8),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
               const Spacer(),
               CircleAvatar(
                 radius: 12,
                 backgroundColor: color,
-                child: Text('${orders.length}',
-                    style: const TextStyle(color: Colors.white, fontSize: 12)),
+                child: Text(
+                  '${orders.length}',
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -239,8 +299,11 @@ class _Column extends StatelessWidget {
             height: MediaQuery.sizeOf(context).height - 260,
             child: orders.isEmpty
                 ? Center(
-                    child: Text('مفيش طلبات',
-                        style: TextStyle(color: Colors.grey.shade500)))
+                    child: Text(
+                      tr('No orders', 'مفيش طلبات'),
+                      style: TextStyle(color: Colors.grey.shade500),
+                    ),
+                  )
                 : ListView.separated(
                     itemCount: orders.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -267,7 +330,9 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
   Future<void> _move(OrderStatus status) async {
     setState(() => _busy = true);
     try {
-      await ref.read(orderRepositoryProvider).updateStatus(widget.order.id, status);
+      await ref
+          .read(orderRepositoryProvider)
+          .updateStatus(widget.order.id, status);
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
     } finally {
@@ -279,11 +344,22 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ترفض الطلب؟'),
-        content: const Text('العميل هيتبلغ إن الطلب اتلغى.'),
+        title: Text(tr('Reject this order?', 'ترفض الطلب؟')),
+        content: Text(
+          tr(
+            'The customer will see that the order was cancelled.',
+            'العميل هيتبلغ إن الطلب اتلغى.',
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('رجوع')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('رفض')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('Back', 'رجوع')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Reject', 'رفض')),
+          ),
         ],
       ),
     );
@@ -301,14 +377,22 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
           children: [
             Row(
               children: [
-                Text(shortId(o.id), style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  shortId(o.id),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 const Spacer(),
-                Text(timeAgo(o.createdAt), style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                Text(
+                  timeAgo(o.createdAt),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                ),
               ],
             ),
             const SizedBox(height: 4),
-            Text('${o.customer?.fullName ?? 'عميل'} • ${o.customer?.phone ?? ''}',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+            Text(
+              '${o.customer?.fullName ?? tr('Customer', 'عميل')} • ${o.customer?.phone ?? ''}',
+              style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+            ),
             const Divider(height: 16),
             for (final item in o.items)
               Padding(
@@ -323,46 +407,71 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
                   color: Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('📝 ${o.notes}', style: const TextStyle(fontSize: 13)),
+                child: Text(
+                  '📝 ${o.notes}',
+                  style: const TextStyle(fontSize: 13),
+                ),
               ),
             ],
             const SizedBox(height: 8),
             Row(
               children: [
-                Text(formatMoney(o.total), style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  formatMoney(o.total),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 const Spacer(),
                 Chip(
                   visualDensity: VisualDensity.compact,
                   avatar: Icon(o.paymentMethod.icon, size: 16),
-                  label: Text(o.paymentStatus == PaymentStatus.paid ? 'مدفوع' : 'كاش',
-                      style: const TextStyle(fontSize: 12)),
+                  label: Text(
+                    o.paymentStatus == PaymentStatus.paid
+                        ? tr('Paid', 'مدفوع')
+                        : tr('Cash', 'كاش'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
             ),
             if (o.driver != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Row(children: [
-                  const Icon(Icons.delivery_dining, size: 18),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text('المندوب: ${o.driver!.fullName}', style: const TextStyle(fontSize: 13))),
-                  TextButton.icon(
-                    onPressed: () => showDialog(
-                      context: context,
-                      builder: (_) => _TrackDriverDialog(order: o),
+                child: Row(
+                  children: [
+                    const Icon(Icons.delivery_dining, size: 18),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        tr(
+                          'Driver: ${o.driver!.fullName}',
+                          'المندوب: ${o.driver!.fullName}',
+                        ),
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ),
-                    icon: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text('تتبع'),
-                  ),
-                ]),
+                    TextButton.icon(
+                      onPressed: () => showDialog(
+                        context: context,
+                        builder: (_) => _TrackDriverDialog(order: o),
+                      ),
+                      icon: const Icon(Icons.map_outlined, size: 18),
+                      label: Text(tr('Track', 'تتبع')),
+                    ),
+                  ],
+                ),
               )
             else if (o.status == OrderStatus.ready ||
                 o.status == OrderStatus.preparing ||
                 o.status == OrderStatus.accepted)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('مستني مندوب يقبل الطلب...',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                child: Text(
+                  tr(
+                    'Waiting for a driver to accept...',
+                    'مستني مندوب يقبل الطلب...',
+                  ),
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                ),
               ),
             const SizedBox(height: 8),
             ..._actions(o),
@@ -374,43 +483,56 @@ class _OrderCardState extends ConsumerState<_OrderCard> {
 
   List<Widget> _actions(Order o) {
     if (_busy) {
-      return const [Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()))];
+      return const [
+        Center(
+          child: Padding(
+            padding: EdgeInsets.all(8),
+            child: CircularProgressIndicator(),
+          ),
+        ),
+      ];
     }
-    final small = FilledButton.styleFrom(minimumSize: const Size.fromHeight(40));
+    final small = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(40),
+    );
     return switch (o.status) {
       OrderStatus.placed => [
-          Row(children: [
+        Row(
+          children: [
             Expanded(
               child: FilledButton(
                 style: small,
                 onPressed: () => _move(OrderStatus.accepted),
-                child: const Text('قبول'),
+                child: Text(tr('Accept', 'قبول')),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(40)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(40),
+                ),
                 onPressed: _reject,
-                child: const Text('رفض'),
+                child: Text(tr('Reject', 'رفض')),
               ),
             ),
-          ]),
-        ],
+          ],
+        ),
+      ],
       OrderStatus.accepted => [
-          FilledButton.tonal(
-            style: small,
-            onPressed: () => _move(OrderStatus.preparing),
-            child: const Text('ابدأ التحضير'),
-          ),
-        ],
+        FilledButton.tonal(
+          style: small,
+          onPressed: () => _move(OrderStatus.preparing),
+          child: Text(tr('Start preparing', 'ابدأ التحضير')),
+        ),
+      ],
       OrderStatus.preparing => [
-          FilledButton(
-            style: small,
-            onPressed: () => _move(OrderStatus.ready),
-            child: const Text('الطلب جاهز'),
-          ),
-        ],
+        FilledButton(
+          style: small,
+          onPressed: () => _move(OrderStatus.ready),
+          child: Text(tr('Order ready', 'الطلب جاهز')),
+        ),
+      ],
       _ => const [],
     };
   }
@@ -432,10 +554,20 @@ class _TrackDriverDialog extends ConsumerWidget {
         child: Column(
           children: [
             ListTile(
-              title: Text('تتبع ${shortId(order.id)} • ${order.driver?.fullName ?? ''}'),
-              subtitle: Text(location == null
-                  ? 'المندوب لسه مشاركش موقعه'
-                  : 'آخر تحديث ${timeAgo(location.updatedAt)}'),
+              title: Text(
+                '${tr('Track', 'تتبع')} ${shortId(order.id)} • ${order.driver?.fullName ?? ''}',
+              ),
+              subtitle: Text(
+                location == null
+                    ? tr(
+                        'The driver has not shared a location yet',
+                        'المندوب لسه مشاركش موقعه',
+                      )
+                    : tr(
+                        'Last update ${timeAgo(location.updatedAt)}',
+                        'آخر تحديث ${timeAgo(location.updatedAt)}',
+                      ),
+              ),
               trailing: IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),

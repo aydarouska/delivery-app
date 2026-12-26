@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_language.dart';
 import '../models/profile.dart';
 import '../providers.dart';
 import 'common.dart';
@@ -17,7 +18,9 @@ class AuthScreen extends ConsumerStatefulWidget {
   });
 
   final UserRole role;
-  final String title;
+
+  /// A callback, so the title follows a language change on this screen.
+  final String Function() title;
   final IconData icon;
 
   /// Shown as a one-tap "demo account" button (see scripts/seed_users.mjs).
@@ -99,42 +102,57 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Center(child: LanguageSwitch()),
+                    const SizedBox(height: 24),
                     CircleAvatar(
                       radius: 44,
                       backgroundColor: scheme.primaryContainer,
-                      child: Icon(widget.icon,
-                          size: 44, color: scheme.onPrimaryContainer),
+                      child: Icon(
+                        widget.icon,
+                        size: 44,
+                        color: scheme.onPrimaryContainer,
+                      ),
                     ),
                     const SizedBox(height: 16),
-                    Text(widget.title,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      widget.title(),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                     const SizedBox(height: 4),
-                    Text(_isSignUp ? 'إنشاء حساب جديد' : 'تسجيل الدخول',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade600)),
+                    Text(
+                      _isSignUp
+                          ? tr('Create a new account', 'إنشاء حساب جديد')
+                          : tr('Sign in', 'تسجيل الدخول'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
                     const SizedBox(height: 28),
                     if (_isSignUp) ...[
                       TextFormField(
                         controller: _name,
-                        decoration: const InputDecoration(
-                            labelText: 'الاسم',
-                            prefixIcon: Icon(Icons.person_outline)),
-                        validator: (v) =>
-                            (v == null || v.trim().length < 2) ? 'اكتب اسمك' : null,
+                        decoration: InputDecoration(
+                          labelText: tr('Name', 'الاسم'),
+                          prefixIcon: const Icon(Icons.person_outline),
+                        ),
+                        validator: (v) => (v == null || v.trim().length < 2)
+                            ? tr('Enter your name', 'اكتب اسمك')
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _phone,
                         keyboardType: TextInputType.phone,
-                        decoration: const InputDecoration(
-                            labelText: 'رقم الموبايل',
-                            prefixIcon: Icon(Icons.phone_outlined)),
+                        decoration: InputDecoration(
+                          labelText: tr('Phone number', 'رقم الموبايل'),
+                          prefixIcon: const Icon(Icons.phone_outlined),
+                        ),
                         validator: (v) => (v == null || v.trim().length < 8)
-                            ? 'رقم الموبايل مش صحيح'
+                            ? tr(
+                                'Enter a valid phone number',
+                                'رقم الموبايل مش صحيح',
+                              )
                             : null,
                       ),
                       const SizedBox(height: 12),
@@ -143,11 +161,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(
-                          labelText: 'الإيميل',
-                          prefixIcon: Icon(Icons.email_outlined)),
+                      decoration: InputDecoration(
+                        labelText: tr('Email', 'الإيميل'),
+                        prefixIcon: const Icon(Icons.email_outlined),
+                      ),
                       validator: (v) => (v == null || !v.contains('@'))
-                          ? 'الإيميل مش صحيح'
+                          ? tr('Enter a valid email', 'الإيميل مش صحيح')
                           : null,
                     ),
                     const SizedBox(height: 12),
@@ -156,17 +175,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       obscureText: _obscure,
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(
-                        labelText: 'الباسورد',
+                        labelText: tr('Password', 'الباسورد'),
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
-                          icon: Icon(_obscure
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined),
+                          icon: Icon(
+                            _obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),
                       ),
                       validator: (v) => (v == null || v.length < 6)
-                          ? 'الباسورد 6 حروف على الأقل'
+                          ? tr(
+                              'Password must be at least 6 characters',
+                              'الباسورد 6 حروف على الأقل',
+                            )
                           : null,
                       onFieldSubmitted: (_) => _submit(),
                     ),
@@ -177,21 +201,36 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ? const SizedBox(
                               height: 22,
                               width: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(_isSignUp ? 'إنشاء الحساب' : 'دخول'),
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              _isSignUp
+                                  ? tr('Create account', 'إنشاء الحساب')
+                                  : tr('Sign in', 'دخول'),
+                            ),
                     ),
                     TextButton(
                       onPressed: () => setState(() => _isSignUp = !_isSignUp),
-                      child: Text(_isSignUp
-                          ? 'عندك حساب؟ سجّل دخول'
-                          : 'معندكش حساب؟ اعمل حساب جديد'),
+                      child: Text(
+                        _isSignUp
+                            ? tr(
+                                'Have an account? Sign in',
+                                'عندك حساب؟ سجّل دخول',
+                              )
+                            : tr(
+                                'No account? Create one',
+                                'معندكش حساب؟ اعمل حساب جديد',
+                              ),
+                      ),
                     ),
                     if (widget.demoEmail != null && !_isSignUp) ...[
                       const Divider(height: 32),
                       OutlinedButton.icon(
                         onPressed: _fillDemo,
                         icon: const Icon(Icons.bolt),
-                        label: const Text('جرّب بالحساب التجريبي'),
+                        label: Text(
+                          tr('Try the demo account', 'جرّب بالحساب التجريبي'),
+                        ),
                       ),
                     ],
                   ],

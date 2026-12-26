@@ -28,41 +28,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         builder: (_, _) => const AuthScreen(
           role: UserRole.driver,
-          title: 'مندوب التوصيل',
+          title: _loginTitle,
           icon: Icons.delivery_dining_rounded,
           demoEmail: 'driver@demo.app',
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => Scaffold(
-          body: shell,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: shell.goBranch,
-            destinations: const [
-              NavigationDestination(
-                  icon: Icon(Icons.local_shipping_outlined),
-                  selectedIcon: Icon(Icons.local_shipping),
-                  label: 'الطلبات'),
-              NavigationDestination(
-                  icon: Icon(Icons.history), label: 'توصيلاتي'),
-              NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  selectedIcon: Icon(Icons.person),
-                  label: 'حسابي'),
+        builder: (context, state, shell) => _HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const AvailableScreen()),
             ],
           ),
-        ),
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/', builder: (_, _) => const AvailableScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/history', builder: (_, _) => const HistoryScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/history',
+                builder: (_, _) => const HistoryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -73,3 +67,37 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+String _loginTitle() => tr('Delivery Driver', 'مندوب التوصيل');
+
+class _HomeShell extends StatelessWidget {
+  const _HomeShell({required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: shell.goBranch,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.local_shipping_outlined),
+            selectedIcon: const Icon(Icons.local_shipping),
+            label: tr('Orders', 'الطلبات'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.history),
+            label: tr('My deliveries', 'توصيلاتي'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: tr('Account', 'حسابي'),
+          ),
+        ],
+      ),
+    );
+  }
+}

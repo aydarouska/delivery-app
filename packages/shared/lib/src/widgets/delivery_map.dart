@@ -76,17 +76,19 @@ class _DeliveryMapState extends State<DeliveryMap>
   }
 
   List<LatLng> get _points => [
-        widget.restaurant,
-        widget.destination,
-        if (widget.driver != null) widget.driver!,
-      ];
+    widget.restaurant,
+    widget.destination,
+    if (widget.driver != null) widget.driver!,
+  ];
 
   void _fitAll() {
-    _controller.fitCamera(CameraFit.coordinates(
-      coordinates: _points,
-      padding: const EdgeInsets.all(60),
-      maxZoom: 16,
-    ));
+    _controller.fitCamera(
+      CameraFit.coordinates(
+        coordinates: _points,
+        padding: const EdgeInsets.all(60),
+        maxZoom: 16,
+      ),
+    );
   }
 
   @override
@@ -117,46 +119,52 @@ class _DeliveryMapState extends State<DeliveryMap>
               urlTemplate: AppConfig.mapTileUrl,
               userAgentPackageName: 'com.deliveryapp.shared',
             ),
-            PolylineLayer(polylines: [
-              Polyline(
-                points: [
-                  ?driver,
-                  widget.restaurant,
-                  widget.destination,
-                ],
-                strokeWidth: 4,
-                color: scheme.primary.withValues(alpha: 0.6),
-                pattern: StrokePattern.dashed(segments: const [12, 8]),
-              ),
-            ]),
-            MarkerLayer(markers: [
-              Marker(
-                point: widget.restaurant,
-                width: 44,
-                height: 44,
-                child: const _Pin(icon: Icons.storefront, color: Colors.deepOrange),
-              ),
-              Marker(
-                point: widget.destination,
-                width: 44,
-                height: 44,
-                child: const _Pin(icon: Icons.home_rounded, color: Colors.green),
-              ),
-              if (driver != null)
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: [?driver, widget.restaurant, widget.destination],
+                  strokeWidth: 4,
+                  color: scheme.primary.withValues(alpha: 0.6),
+                  pattern: StrokePattern.dashed(segments: const [12, 8]),
+                ),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
                 Marker(
-                  point: driver,
-                  width: 52,
-                  height: 52,
-                  child: Transform.rotate(
-                    angle: ((widget.driverHeading ?? 0) * 3.1415926535) / 180,
-                    child: _Pin(
-                      icon: Icons.delivery_dining,
-                      color: scheme.primary,
-                      size: 52,
-                    ),
+                  point: widget.restaurant,
+                  width: 44,
+                  height: 44,
+                  child: const _Pin(
+                    icon: Icons.storefront,
+                    color: Colors.deepOrange,
                   ),
                 ),
-            ]),
+                Marker(
+                  point: widget.destination,
+                  width: 44,
+                  height: 44,
+                  child: const _Pin(
+                    icon: Icons.home_rounded,
+                    color: Colors.green,
+                  ),
+                ),
+                if (driver != null)
+                  Marker(
+                    point: driver,
+                    width: 52,
+                    height: 52,
+                    child: Transform.rotate(
+                      angle: ((widget.driverHeading ?? 0) * 3.1415926535) / 180,
+                      child: _Pin(
+                        icon: Icons.delivery_dining,
+                        color: scheme.primary,
+                        size: 52,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             const SimpleAttributionWidget(
               source: Text('OpenStreetMap contributors'),
             ),
@@ -231,16 +239,21 @@ class LocationPickerMap extends StatelessWidget {
               userAgentPackageName: 'com.deliveryapp.shared',
             ),
             if (selected != null)
-              MarkerLayer(markers: [
-                Marker(
-                  point: selected!,
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.topCenter,
-                  child: Icon(Icons.location_on,
-                      size: 44, color: Theme.of(context).colorScheme.error),
-                ),
-              ]),
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: selected!,
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.topCenter,
+                    child: Icon(
+                      Icons.location_on,
+                      size: 44,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),

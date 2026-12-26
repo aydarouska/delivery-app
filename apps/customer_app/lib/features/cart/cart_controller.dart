@@ -44,7 +44,10 @@ class CartController extends Notifier<Cart> {
     }
     final lines = Map<String, CartLine>.from(state.lines);
     final current = lines[item.id];
-    lines[item.id] = CartLine(item: item, quantity: (current?.quantity ?? 0) + 1);
+    lines[item.id] = CartLine(
+      item: item,
+      quantity: (current?.quantity ?? 0) + 1,
+    );
     state = Cart(restaurant: restaurant, lines: lines);
     return true;
   }

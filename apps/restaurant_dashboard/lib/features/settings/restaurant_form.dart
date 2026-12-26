@@ -51,17 +51,29 @@ class _RestaurantFormState extends State<RestaurantForm> {
   late final _address = TextEditingController(text: widget.initial?.address);
   late final _image = TextEditingController(text: widget.initial?.imageUrl);
   late final _fee = TextEditingController(
-      text: (widget.initial?.deliveryFee ?? 15).toStringAsFixed(0));
+    text: (widget.initial?.deliveryFee ?? 15).toStringAsFixed(0),
+  );
   late final _min = TextEditingController(
-      text: (widget.initial?.minOrder ?? 0).toStringAsFixed(0));
-  late final _eta =
-      TextEditingController(text: '${widget.initial?.etaMinutes ?? 30}');
+    text: (widget.initial?.minOrder ?? 0).toStringAsFixed(0),
+  );
+  late final _eta = TextEditingController(
+    text: '${widget.initial?.etaMinutes ?? 30}',
+  );
   late LatLng? _location = widget.initial?.location;
   bool _saving = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _desc, _cuisine, _address, _image, _fee, _min, _eta]) {
+    for (final c in [
+      _name,
+      _desc,
+      _cuisine,
+      _address,
+      _image,
+      _fee,
+      _min,
+      _eta,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -70,22 +82,31 @@ class _RestaurantFormState extends State<RestaurantForm> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     if (_location == null) {
-      showSnack(context, 'حدد مكان المطعم على الخريطة', error: true);
+      showSnack(
+        context,
+        tr(
+          'Mark the restaurant location on the map',
+          'حدد مكان المطعم على الخريطة',
+        ),
+        error: true,
+      );
       return;
     }
     setState(() => _saving = true);
     try {
-      await widget.onSubmit(RestaurantFormData(
-        name: _name.text.trim(),
-        description: _desc.text.trim(),
-        cuisine: _cuisine.text.trim(),
-        address: _address.text.trim(),
-        location: _location!,
-        deliveryFee: double.parse(_fee.text),
-        minOrder: double.parse(_min.text),
-        etaMinutes: int.parse(_eta.text),
-        imageUrl: _image.text.trim().isEmpty ? null : _image.text.trim(),
-      ));
+      await widget.onSubmit(
+        RestaurantFormData(
+          name: _name.text.trim(),
+          description: _desc.text.trim(),
+          cuisine: _cuisine.text.trim(),
+          address: _address.text.trim(),
+          location: _location!,
+          deliveryFee: double.parse(_fee.text),
+          minOrder: double.parse(_min.text),
+          etaMinutes: int.parse(_eta.text),
+          imageUrl: _image.text.trim().isEmpty ? null : _image.text.trim(),
+        ),
+      );
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), error: true);
     } finally {
@@ -93,8 +114,10 @@ class _RestaurantFormState extends State<RestaurantForm> {
     }
   }
 
-  String? _required(String? v) => (v == null || v.trim().isEmpty) ? 'مطلوب' : null;
-  String? _number(String? v) => double.tryParse(v ?? '') == null ? 'رقم' : null;
+  String? _required(String? v) =>
+      (v == null || v.trim().isEmpty) ? tr('Required', 'مطلوب') : null;
+  String? _number(String? v) =>
+      double.tryParse(v ?? '') == null ? tr('Enter a number', 'رقم') : null;
 
   @override
   Widget build(BuildContext context) {
@@ -105,61 +128,103 @@ class _RestaurantFormState extends State<RestaurantForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'اسم المطعم'),
-              validator: _required),
+            controller: _name,
+            decoration: InputDecoration(
+              labelText: tr('Restaurant name', 'اسم المطعم'),
+            ),
+            validator: _required,
+          ),
           const SizedBox(height: 12),
           TextFormField(
-              controller: _desc,
-              decoration: const InputDecoration(labelText: 'وصف قصير')),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: TextFormField(
-                  controller: _cuisine,
-                  decoration: const InputDecoration(labelText: 'نوع الأكل (بيتزا، مشويات...)')),
+            controller: _desc,
+            decoration: InputDecoration(
+              labelText: tr('Short description', 'وصف قصير'),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _cuisine,
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      'Cuisine (pizza, grills...)',
+                      'نوع الأكل (بيتزا، مشويات...)',
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
                   controller: _image,
                   textDirection: TextDirection.ltr,
-                  decoration: const InputDecoration(labelText: 'رابط صورة (اختياري)')),
-            ),
-          ]),
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      'Image link (optional)',
+                      'رابط صورة (اختياري)',
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: TextFormField(
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
                   controller: _fee,
                   inputFormatters: digits,
-                  decoration: const InputDecoration(labelText: 'رسوم التوصيل (${AppConfig.currency})'),
-                  validator: _number),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
+                  decoration: InputDecoration(
+                    labelText: tr(
+                      'Delivery fee (${AppConfig.currency})',
+                      'رسوم التوصيل (${AppConfig.currency})',
+                    ),
+                  ),
+                  validator: _number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
                   controller: _min,
                   inputFormatters: digits,
-                  decoration: const InputDecoration(labelText: 'أقل طلب'),
-                  validator: _number),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextFormField(
+                  decoration: InputDecoration(
+                    labelText: tr('Minimum order', 'أقل طلب'),
+                  ),
+                  validator: _number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
                   controller: _eta,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(labelText: 'وقت التوصيل (دقيقة)'),
-                  validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0 ? null : 'رقم'),
-            ),
-          ]),
+                  decoration: InputDecoration(
+                    labelText: tr('Delivery time (min)', 'وقت التوصيل (دقيقة)'),
+                  ),
+                  validator: (v) => (int.tryParse(v ?? '') ?? 0) > 0
+                      ? null
+                      : tr('Enter a number', 'رقم'),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           TextFormField(
-              controller: _address,
-              decoration: const InputDecoration(labelText: 'العنوان'),
-              validator: _required),
+            controller: _address,
+            decoration: InputDecoration(labelText: tr('Address', 'العنوان')),
+            validator: _required,
+          ),
           const SizedBox(height: 12),
-          const Text('مكان المطعم على الخريطة (اضغط لتحديده):'),
+          Text(
+            tr(
+              'Restaurant location (tap the map to set it):',
+              'مكان المطعم على الخريطة (اضغط لتحديده):',
+            ),
+          ),
           const SizedBox(height: 8),
           LocationPickerMap(
             selected: _location,
@@ -171,7 +236,10 @@ class _RestaurantFormState extends State<RestaurantForm> {
             onPressed: _saving ? null : _submit,
             child: _saving
                 ? const SizedBox(
-                    height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : Text(widget.submitLabel),
           ),
         ],

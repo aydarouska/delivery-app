@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>اطلب</string>
+	<string>Order Now</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,7 +67,7 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>بنستخدم موقعك عشان نحدد عنوان التوصيل</string>
+	<string>We use your location to set the delivery address</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

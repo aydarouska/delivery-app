@@ -13,11 +13,12 @@ class OnboardingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سجّل مطعمك'),
+        title: Text(tr('Register your restaurant', 'سجّل مطعمك')),
         actions: [
+          const LanguageSwitch(),
           TextButton(
             onPressed: () => ref.read(authRepositoryProvider).signOut(),
-            child: const Text('خروج'),
+            child: Text(tr('Sign out', 'خروج')),
           ),
         ],
       ),
@@ -32,16 +33,28 @@ class OnboardingScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('أهلاً بيك! 👋',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                    Text(
+                      tr('Welcome! 👋', 'أهلاً بيك! 👋'),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('اكتب بيانات مطعمك عشان يظهر للعملاء في التطبيق.',
-                        style: TextStyle(color: Colors.grey.shade600)),
+                    Text(
+                      tr(
+                        'Add your restaurant details so customers can find it in the app.',
+                        'اكتب بيانات مطعمك عشان يظهر للعملاء في التطبيق.',
+                      ),
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
                     const SizedBox(height: 20),
                     RestaurantForm(
-                      submitLabel: 'إنشاء المطعم',
+                      submitLabel: tr('Create restaurant', 'إنشاء المطعم'),
                       onSubmit: (d) async {
-                        await ref.read(restaurantRepositoryProvider).createMyRestaurant(
+                        await ref
+                            .read(restaurantRepositoryProvider)
+                            .createMyRestaurant(
                               name: d.name,
                               description: d.description,
                               cuisine: d.cuisine,

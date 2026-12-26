@@ -1,14 +1,20 @@
+import '../l10n/app_language.dart';
+
 enum UserRole {
-  customer('customer', 'عميل'),
-  driver('driver', 'مندوب'),
-  restaurant('restaurant', 'مطعم');
+  customer('customer', 'customer', 'عميل'),
+  driver('driver', 'driver', 'مندوب'),
+  restaurant('restaurant', 'restaurant', 'مطعم');
 
-  const UserRole(this.value, this.label);
+  const UserRole(this.value, this._en, this._ar);
   final String value;
-  final String label;
+  final String _en;
+  final String _ar;
+  String get label => tr(_en, _ar);
 
-  static UserRole fromValue(String? value) => UserRole.values
-      .firstWhere((r) => r.value == value, orElse: () => UserRole.customer);
+  static UserRole fromValue(String? value) => UserRole.values.firstWhere(
+    (r) => r.value == value,
+    orElse: () => UserRole.customer,
+  );
 }
 
 class Profile {
@@ -25,11 +31,11 @@ class Profile {
   final String? phone;
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
-        id: json['id'] as String,
-        role: UserRole.fromValue(json['role'] as String?),
-        fullName: (json['full_name'] as String?) ?? '',
-        phone: json['phone'] as String?,
-      );
+    id: json['id'] as String,
+    role: UserRole.fromValue(json['role'] as String?),
+    fullName: (json['full_name'] as String?) ?? '',
+    phone: json['phone'] as String?,
+  );
 }
 
 /// Lightweight contact info embedded in orders (customer / driver).

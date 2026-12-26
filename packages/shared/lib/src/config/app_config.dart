@@ -9,12 +9,15 @@ class AppConfig {
 
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const stripePublishableKey =
-      String.fromEnvironment('STRIPE_PUBLISHABLE_KEY');
+  static const stripePublishableKey = String.fromEnvironment(
+    'STRIPE_PUBLISHABLE_KEY',
+  );
 
   /// ISO currency code used for display and payments (e.g. EGP, SAR, USD).
-  static const currency =
-      String.fromEnvironment('CURRENCY', defaultValue: 'EGP');
+  static const currency = String.fromEnvironment(
+    'CURRENCY',
+    defaultValue: 'EGP',
+  );
 
   /// OpenStreetMap-compatible tile server. The default needs no API key.
   static const mapTileUrl = String.fromEnvironment(

@@ -9,12 +9,12 @@ import 'services/push_service.dart';
 Future<void> main() async {
   final configured = await bootstrapShared();
   if (!configured) {
-    runApp(const ConfigMissingApp(appName: 'تطبيق العميل'));
+    runApp(ConfigMissingApp(appName: tr('Customer app', 'تطبيق العميل')));
     return;
   }
   await PaymentService.init();
   await PushService.initFirebase();
-  runApp(const ProviderScope(child: CustomerApp()));
+  runApp(const ProviderScope(child: LanguageScope(child: CustomerApp())));
 }
 
 final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
@@ -28,18 +28,20 @@ class CustomerApp extends ConsumerWidget {
     // Registers the FCM token whenever a customer signs in.
     ref.listen(currentProfileProvider, (_, next) {
       if (next.value != null) {
-        ref.read(pushServiceProvider).register(
+        ref
+            .read(pushServiceProvider)
+            .register(
               onMessage: (title, body) => scaffoldMessengerKey.currentState
                   ?.showSnackBar(SnackBar(content: Text('$title\n$body'))),
             );
       }
     });
     return MaterialApp.router(
-      title: 'اطلب',
+      title: tr('Order Now', 'اطلب'),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: scaffoldMessengerKey,
       theme: AppTheme.light(AppTheme.customerSeed),
-      locale: AppTheme.locale,
+      locale: appLanguage.current.locale,
       supportedLocales: AppTheme.supportedLocales,
       localizationsDelegates: AppTheme.localizationsDelegates,
       routerConfig: router,

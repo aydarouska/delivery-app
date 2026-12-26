@@ -19,8 +19,11 @@ class RestaurantRepository {
   }
 
   Future<Restaurant> fetchRestaurant(String id) async {
-    final row =
-        await _client.from('restaurants').select().eq('id', id).single();
+    final row = await _client
+        .from('restaurants')
+        .select()
+        .eq('id', id)
+        .single();
     return Restaurant.fromJson(row);
   }
 
@@ -78,7 +81,8 @@ class RestaurantRepository {
 
   Future<void> setOpen(String restaurantId, bool isOpen) => _client
       .from('restaurants')
-      .update({'is_open': isOpen}).eq('id', restaurantId);
+      .update({'is_open': isOpen})
+      .eq('id', restaurantId);
 
   // ---------- Menu ----------
 
@@ -103,14 +107,13 @@ class RestaurantRepository {
   Future<void> createMenuItem(MenuItem item) =>
       _client.from('menu_items').insert(item.toWriteJson());
 
-  Future<void> updateMenuItem(MenuItem item) => _client
-      .from('menu_items')
-      .update(item.toWriteJson())
-      .eq('id', item.id);
+  Future<void> updateMenuItem(MenuItem item) =>
+      _client.from('menu_items').update(item.toWriteJson()).eq('id', item.id);
 
   Future<void> setItemAvailability(String itemId, bool available) => _client
       .from('menu_items')
-      .update({'is_available': available}).eq('id', itemId);
+      .update({'is_available': available})
+      .eq('id', itemId);
 
   Future<void> deleteMenuItem(String itemId) =>
       _client.from('menu_items').delete().eq('id', itemId);

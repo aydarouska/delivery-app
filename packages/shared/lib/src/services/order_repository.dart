@@ -10,8 +10,10 @@ class OrderLine {
   final String menuItemId;
   final int quantity;
 
-  Map<String, dynamic> toJson() =>
-      {'menu_item_id': menuItemId, 'quantity': quantity};
+  Map<String, dynamic> toJson() => {
+    'menu_item_id': menuItemId,
+    'quantity': quantity,
+  };
 }
 
 class OrderRepository {
@@ -31,23 +33,25 @@ class OrderRepository {
     required PaymentMethod paymentMethod,
     String? notes,
   }) async {
-    final row = await _client.rpc('place_order', params: {
-      'p_restaurant_id': restaurantId,
-      'p_items': lines.map((l) => l.toJson()).toList(),
-      'p_delivery_address': deliveryAddress,
-      'p_delivery_lat': lat,
-      'p_delivery_lng': lng,
-      'p_payment_method': paymentMethod.value,
-      'p_notes': notes,
-    });
+    final row = await _client.rpc(
+      'place_order',
+      params: {
+        'p_restaurant_id': restaurantId,
+        'p_items': lines.map((l) => l.toJson()).toList(),
+        'p_delivery_address': deliveryAddress,
+        'p_delivery_lat': lat,
+        'p_delivery_lng': lng,
+        'p_payment_method': paymentMethod.value,
+        'p_notes': notes,
+      },
+    );
     return Order.fromJson(Map<String, dynamic>.from(row as Map));
   }
 
-  Future<void> updateStatus(String orderId, OrderStatus status) =>
-      _client.rpc('update_order_status', params: {
-        'p_order_id': orderId,
-        'p_status': status.value,
-      });
+  Future<void> updateStatus(String orderId, OrderStatus status) => _client.rpc(
+    'update_order_status',
+    params: {'p_order_id': orderId, 'p_status': status.value},
+  );
 
   Future<void> acceptDelivery(String orderId) =>
       _client.rpc('accept_delivery', params: {'p_order_id': orderId});
@@ -103,9 +107,11 @@ class OrderRepository {
       .stream(primaryKey: ['id'])
       .eq('restaurant_id', restaurantId)
       .asyncMap((_) => _fetchWhere('restaurant_id', restaurantId, limit: 200))
-      .map((orders) => orders
-          .where((o) => o.status != OrderStatus.pendingPayment)
-          .toList());
+      .map(
+        (orders) => orders
+            .where((o) => o.status != OrderStatus.pendingPayment)
+            .toList(),
+      );
 
   /// Driver: orders accepted by a restaurant that no driver has claimed yet.
   Stream<List<Order>> watchAvailableDeliveries() => _client

@@ -15,7 +15,14 @@ class OrderTrackingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderProvider(orderId));
     return Scaffold(
-      appBar: AppBar(title: Text('تتبع الطلب ${shortId(orderId)}')),
+      appBar: AppBar(
+        title: Text(
+          tr(
+            'Track order ${shortId(orderId)}',
+            'تتبع الطلب ${shortId(orderId)}',
+          ),
+        ),
+      ),
       body: AsyncValueView(
         value: order,
         onRetry: () => ref.invalidate(orderProvider(orderId)),
@@ -40,8 +47,9 @@ class _TrackingBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final driverLocation =
-        _showDriver ? ref.watch(driverLocationProvider(order.id)).value : null;
+    final driverLocation = _showDriver
+        ? ref.watch(driverLocationProvider(order.id)).value
+        : null;
     final restaurant = order.restaurant;
 
     return Column(
@@ -81,9 +89,10 @@ class _TrackingBody extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 12),
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error),
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
                     icon: const Icon(Icons.cancel_outlined),
-                    label: const Text('إلغاء الطلب'),
+                    label: Text(tr('Cancel order', 'إلغاء الطلب')),
                     onPressed: () => _cancel(context, ref),
                   ),
                 ),
@@ -98,14 +107,16 @@ class _TrackingBody extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تلغي الطلب؟'),
+        title: Text(tr('Cancel this order?', 'تلغي الطلب؟')),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('لأ')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('No', 'لأ')),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('أيوه، الغيه')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Yes, cancel it', 'أيوه، الغيه')),
+          ),
         ],
       ),
     );
@@ -125,15 +136,33 @@ class _StatusHeader extends StatelessWidget {
   final Order order;
 
   String get _subtitle => switch (order.status) {
-        OrderStatus.pendingPayment => 'كمّل الدفع عشان المطعم يستلم طلبك',
-        OrderStatus.placed => 'مستنيين المطعم يقبل طلبك',
-        OrderStatus.accepted => 'المطعم قبل طلبك وهيبدأ يحضّره',
-        OrderStatus.preparing => 'أكلك بيتحضّر دلوقتي 👨‍🍳',
-        OrderStatus.ready => 'طلبك جاهز والمندوب جاي ياخده',
-        OrderStatus.pickedUp => 'المندوب في الطريق ليك 🛵',
-        OrderStatus.delivered => 'بالهنا والشفا! ❤️',
-        OrderStatus.cancelled => 'الطلب ده اتلغى',
-      };
+    OrderStatus.pendingPayment => tr(
+      'Complete the payment so the restaurant gets your order',
+      'كمّل الدفع عشان المطعم يستلم طلبك',
+    ),
+    OrderStatus.placed => tr(
+      'Waiting for the restaurant to accept your order',
+      'مستنيين المطعم يقبل طلبك',
+    ),
+    OrderStatus.accepted => tr(
+      'The restaurant accepted your order and will start preparing it',
+      'المطعم قبل طلبك وهيبدأ يحضّره',
+    ),
+    OrderStatus.preparing => tr(
+      'Your food is being prepared 👨‍🍳',
+      'أكلك بيتحضّر دلوقتي 👨‍🍳',
+    ),
+    OrderStatus.ready => tr(
+      'Your order is ready and waiting for the driver',
+      'طلبك جاهز والمندوب جاي ياخده',
+    ),
+    OrderStatus.pickedUp => tr(
+      'The driver is on the way to you 🛵',
+      'المندوب في الطريق ليك 🛵',
+    ),
+    OrderStatus.delivered => tr('Enjoy your meal! ❤️', 'بالهنا والشفا! ❤️'),
+    OrderStatus.cancelled => tr('This order was cancelled', 'الطلب ده اتلغى'),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -145,8 +174,10 @@ class _StatusHeader extends StatelessWidget {
           backgroundColor: color,
           child: Icon(order.status.icon, color: Colors.white),
         ),
-        title: Text(order.status.label,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        title: Text(
+          order.status.label,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+        ),
         subtitle: Text(_subtitle),
       ),
     );
@@ -170,9 +201,16 @@ class _EtaCard extends StatelessWidget {
       child: Card(
         child: ListTile(
           leading: const Icon(Icons.timer_outlined, size: 32),
-          title: Text('يوصلك خلال ~$minutes دقيقة',
-              style: const TextStyle(fontWeight: FontWeight.w800)),
-          subtitle: Text('المندوب على بعد ${km.toStringAsFixed(1)} كم'),
+          title: Text(
+            tr('Arriving in ~$minutes min', 'يوصلك خلال ~$minutes دقيقة'),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          subtitle: Text(
+            tr(
+              'The driver is ${km.toStringAsFixed(1)} km away',
+              'المندوب على بعد ${km.toStringAsFixed(1)} كم',
+            ),
+          ),
         ),
       ),
     );
@@ -214,14 +252,25 @@ class _PayNowCardState extends ConsumerState<_PayNowCard> {
             children: [
               Text(
                 failed
-                    ? 'الدفع فشل، جرّب تاني.'
-                    : 'لو دفعت فعلاً، الحالة هتتحدث لوحدها خلال ثواني.',
+                    ? tr(
+                        'Payment failed. Please try again.',
+                        'الدفع فشل، جرّب تاني.',
+                      )
+                    : tr(
+                        'If you have already paid, the status will update by itself in a few seconds.',
+                        'لو دفعت فعلاً، الحالة هتتحدث لوحدها خلال ثواني.',
+                      ),
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: _busy ? null : _pay,
                 icon: Icon(widget.order.paymentMethod.icon),
-                label: Text('ادفع ${formatMoney(widget.order.total)}'),
+                label: Text(
+                  tr(
+                    'Pay ${formatMoney(widget.order.total)}',
+                    'ادفع ${formatMoney(widget.order.total)}',
+                  ),
+                ),
               ),
             ],
           ),
@@ -243,9 +292,11 @@ class _DriverCard extends StatelessWidget {
       child: Card(
         child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.delivery_dining)),
-          title: Text(driver.fullName,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: const Text('المندوب بتاعك'),
+          title: Text(
+            driver.fullName,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(tr('Your driver', 'المندوب بتاعك')),
           trailing: driver.phone == null
               ? null
               : IconButton.filledTonal(
@@ -271,41 +322,55 @@ class _OrderSummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(order.restaurant?.name ?? '',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text(
+              order.restaurant?.name ?? '',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 8),
             for (final item in order.items)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  Text('${item.quantity}×  '),
-                  Expanded(child: Text(item.name)),
-                  Text(formatMoney(item.total)),
-                ]),
+                child: Row(
+                  children: [
+                    Text('${item.quantity}×  '),
+                    Expanded(child: Text(item.name)),
+                    Text(formatMoney(item.total)),
+                  ],
+                ),
               ),
             const Divider(),
-            _line('التوصيل', formatMoney(order.deliveryFee)),
-            _line('الإجمالي', formatMoney(order.total), bold: true),
+            _line(tr('Delivery', 'التوصيل'), formatMoney(order.deliveryFee)),
+            _line(
+              tr('Total', 'الإجمالي'),
+              formatMoney(order.total),
+              bold: true,
+            ),
             const SizedBox(height: 8),
-            Row(children: [
-              Icon(order.paymentMethod.icon, size: 18),
-              const SizedBox(width: 6),
-              Text(order.paymentMethod.label),
-              const Spacer(),
-              Text(order.paymentStatus.label,
+            Row(
+              children: [
+                Icon(order.paymentMethod.icon, size: 18),
+                const SizedBox(width: 6),
+                Text(order.paymentMethod.label),
+                const Spacer(),
+                Text(
+                  order.paymentStatus.label,
                   style: TextStyle(
-                      color: order.paymentStatus == PaymentStatus.paid
-                          ? Colors.green
-                          : Colors.grey.shade700,
-                      fontWeight: FontWeight.w700)),
-            ]),
+                    color: order.paymentStatus == PaymentStatus.paid
+                        ? Colors.green
+                        : Colors.grey.shade700,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
-            Row(children: [
-              const Icon(Icons.home_outlined, size: 18),
-              const SizedBox(width: 6),
-              Expanded(child: Text(order.deliveryAddress)),
-            ]),
+            Row(
+              children: [
+                const Icon(Icons.home_outlined, size: 18),
+                const SizedBox(width: 6),
+                Expanded(child: Text(order.deliveryAddress)),
+              ],
+            ),
           ],
         ),
       ),
@@ -313,13 +378,19 @@ class _OrderSummary extends StatelessWidget {
   }
 
   Widget _line(String label, String value, {bool bold = false}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(children: [
-          Text(label,
-              style: TextStyle(fontWeight: bold ? FontWeight.w800 : null)),
-          const Spacer(),
-          Text(value,
-              style: TextStyle(fontWeight: bold ? FontWeight.w800 : null)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+        ),
+        const Spacer(),
+        Text(
+          value,
+          style: TextStyle(fontWeight: bold ? FontWeight.w800 : null),
+        ),
+      ],
+    ),
+  );
 }

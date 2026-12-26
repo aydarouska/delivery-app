@@ -16,7 +16,7 @@ class AvailableScreen extends ConsumerWidget {
     final active = ref.watch(activeDeliveryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('طلبات متاحة')),
+      appBar: AppBar(title: Text(tr('Available orders', 'طلبات متاحة'))),
       body: Column(
         children: [
           if (active != null) _ActiveBanner(order: active),
@@ -25,10 +25,16 @@ class AvailableScreen extends ConsumerWidget {
               value: available,
               onRetry: () => ref.invalidate(availableDeliveriesProvider),
               data: (list) => list.isEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.hourglass_empty,
-                      title: 'مفيش طلبات متاحة دلوقتي',
-                      subtitle: 'أول ما مطعم يقبل طلب، هيظهرلك هنا على طول',
+                      title: tr(
+                        'No orders available right now',
+                        'مفيش طلبات متاحة دلوقتي',
+                      ),
+                      subtitle: tr(
+                        'As soon as a restaurant accepts an order, it will appear here',
+                        'أول ما مطعم يقبل طلب، هيظهرلك هنا على طول',
+                      ),
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.all(16),
@@ -58,10 +64,14 @@ class _ActiveBanner extends StatelessWidget {
       color: scheme.primaryContainer,
       child: ListTile(
         leading: const Icon(Icons.delivery_dining, size: 32),
-        title: const Text('عندك توصيلة جارية',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${order.restaurant?.name ?? ''} • ${order.status.label}'),
-        trailing: const Icon(Icons.chevron_left),
+        title: Text(
+          tr('You have an active delivery', 'عندك توصيلة جارية'),
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        subtitle: Text(
+          '${order.restaurant?.name ?? ''} • ${order.status.label}',
+        ),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/delivery/${order.id}'),
       ),
     );
@@ -98,8 +108,13 @@ class _AvailableCardState extends ConsumerState<_AvailableCard> {
     final r = o.restaurant;
     final km = r == null
         ? null
-        : Geolocator.distanceBetween(r.lat, r.lng, o.deliveryLat, o.deliveryLng) /
-            1000;
+        : Geolocator.distanceBetween(
+                r.lat,
+                r.lng,
+                o.deliveryLat,
+                o.deliveryLng,
+              ) /
+              1000;
 
     return Card(
       child: Padding(
@@ -111,10 +126,16 @@ class _AvailableCardState extends ConsumerState<_AvailableCard> {
               children: [
                 StatusChip(status: o.status),
                 const Spacer(),
-                Text('أجرتك ${formatMoney(o.deliveryFee)}',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Theme.of(context).colorScheme.primary)),
+                Text(
+                  tr(
+                    'You earn ${formatMoney(o.deliveryFee)}',
+                    'أجرتك ${formatMoney(o.deliveryFee)}',
+                  ),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -126,32 +147,50 @@ class _AvailableCardState extends ConsumerState<_AvailableCard> {
             ),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 11),
-              child: Container(width: 2, height: 16, color: Colors.grey.shade300),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  width: 2,
+                  height: 16,
+                  color: Colors.grey.shade300,
+                ),
+              ),
             ),
             _Stop(
               icon: Icons.home_rounded,
               color: Colors.green,
-              title: o.customer?.fullName ?? 'العميل',
+              title: o.customer?.fullName ?? tr('Customer', 'العميل'),
               subtitle: o.deliveryAddress,
             ),
             const Divider(height: 24),
-            Row(
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
               children: [
-                if (km != null) ...[
-                  const Icon(Icons.route, size: 18),
-                  const SizedBox(width: 4),
-                  Text('${km.toStringAsFixed(1)} كم'),
-                  const SizedBox(width: 16),
-                ],
-                const Icon(Icons.shopping_bag_outlined, size: 18),
-                const SizedBox(width: 4),
-                Text('${o.itemCount} صنف'),
-                const SizedBox(width: 16),
-                Icon(o.paymentMethod.icon, size: 18),
-                const SizedBox(width: 4),
-                Text(o.paymentStatus == PaymentStatus.paid
-                    ? 'مدفوع'
-                    : 'حصّل ${formatMoney(o.total)}'),
+                if (km != null)
+                  _Fact(
+                    Icons.route,
+                    tr(
+                      '${km.toStringAsFixed(1)} km',
+                      '${km.toStringAsFixed(1)} كم',
+                    ),
+                  ),
+                _Fact(
+                  Icons.shopping_bag_outlined,
+                  tr(
+                    o.itemCount == 1 ? '1 item' : '${o.itemCount} items',
+                    '${o.itemCount} صنف',
+                  ),
+                ),
+                _Fact(
+                  o.paymentMethod.icon,
+                  o.paymentStatus == PaymentStatus.paid
+                      ? tr('Paid', 'مدفوع')
+                      : tr(
+                          'Collect ${formatMoney(o.total)}',
+                          'حصّل ${formatMoney(o.total)}',
+                        ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -161,14 +200,35 @@ class _AvailableCardState extends ConsumerState<_AvailableCard> {
                   ? const SizedBox(
                       height: 22,
                       width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(widget.disabled ? 'خلّص التوصيلة الحالية الأول' : 'اقبل التوصيلة'),
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      widget.disabled
+                          ? tr(
+                              'Finish your current delivery first',
+                              'خلّص التوصيلة الحالية الأول',
+                            )
+                          : tr('Accept delivery', 'اقبل التوصيلة'),
+                    ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Small icon + text pair. Pairs wrap to a new line on narrow phones.
+class _Fact extends StatelessWidget {
+  const _Fact(this.icon, this.text);
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(icon, size: 18), const SizedBox(width: 4), Text(text)],
+  );
 }
 
 class _Stop extends StatelessWidget {
@@ -186,19 +246,19 @@ class _Stop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(subtitle, style: TextStyle(color: Colors.grey.shade600)),
-              ],
-            ),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, color: color),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(subtitle, style: TextStyle(color: Colors.grey.shade600)),
+          ],
+        ),
+      ),
+    ],
+  );
 }

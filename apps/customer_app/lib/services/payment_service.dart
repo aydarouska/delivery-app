@@ -7,8 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 enum PaymentResult { submitted, cancelled }
 
-final paymentServiceProvider =
-    Provider((ref) => PaymentService(ref.watch(supabaseClientProvider)));
+final paymentServiceProvider = Provider(
+  (ref) => PaymentService(ref.watch(supabaseClientProvider)),
+);
 
 /// Online payments.
 ///

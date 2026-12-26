@@ -30,7 +30,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         builder: (_, _) => const AuthScreen(
           role: UserRole.customer,
-          title: 'اطلب',
+          title: _loginTitle,
           icon: Icons.fastfood_rounded,
           demoEmail: 'customer@demo.app',
         ),
@@ -38,15 +38,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _HomeShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
-          ]),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
@@ -64,6 +71,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
+String _loginTitle() => tr('Order Now', 'اطلب');
+
 class _HomeShell extends StatelessWidget {
   const _HomeShell({required this.shell});
   final StatefulNavigationShell shell;
@@ -76,19 +85,22 @@ class _HomeShell extends StatelessWidget {
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.storefront_outlined),
-              selectedIcon: Icon(Icons.storefront),
-              label: 'المطاعم'),
+            icon: const Icon(Icons.storefront_outlined),
+            selectedIcon: const Icon(Icons.storefront),
+            label: tr('Restaurants', 'المطاعم'),
+          ),
           NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              selectedIcon: Icon(Icons.receipt_long),
-              label: 'طلباتي'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            selectedIcon: const Icon(Icons.receipt_long),
+            label: tr('My orders', 'طلباتي'),
+          ),
           NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'حسابي'),
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: tr('Account', 'حسابي'),
+          ),
         ],
       ),
     );

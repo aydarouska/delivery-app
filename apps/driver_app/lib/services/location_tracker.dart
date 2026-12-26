@@ -30,7 +30,10 @@ class LocationTracker extends ChangeNotifier {
   /// Asks for permission; returns a readable error or null when OK.
   static Future<String?> ensurePermission() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      return 'شغّل الـ GPS من إعدادات الموبايل';
+      return tr(
+        'Turn on GPS in your phone settings',
+        'شغّل الـ GPS من إعدادات الموبايل',
+      );
     }
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -38,7 +41,10 @@ class LocationTracker extends ChangeNotifier {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      return 'لازم تسمح بالوصول للموقع عشان العميل يتابعك';
+      return tr(
+        'Allow location access so the customer can follow you',
+        'لازم تسمح بالوصول للموقع عشان العميل يتابعك',
+      );
     }
     return null;
   }
@@ -51,29 +57,34 @@ class LocationTracker extends ChangeNotifier {
 
     final settings = switch (defaultTargetPlatform) {
       TargetPlatform.android => AndroidSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 10,
-          intervalDuration: const Duration(seconds: 3),
-          // Keeps tracking alive when the app is in the background.
-          foregroundNotificationConfig: const ForegroundNotificationConfig(
-            notificationTitle: 'جاري التوصيل',
-            notificationText: 'العميل بيتابع موقعك دلوقتي',
-            enableWakeLock: true,
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+        intervalDuration: const Duration(seconds: 3),
+        // Keeps tracking alive when the app is in the background.
+        foregroundNotificationConfig: ForegroundNotificationConfig(
+          notificationTitle: tr('Delivery in progress', 'جاري التوصيل'),
+          notificationText: tr(
+            'The customer is following your location',
+            'العميل بيتابع موقعك دلوقتي',
           ),
+          enableWakeLock: true,
         ),
+      ),
       TargetPlatform.iOS => AppleSettings(
-          accuracy: LocationAccuracy.high,
-          distanceFilter: 10,
-          activityType: ActivityType.automotiveNavigation,
-          showBackgroundLocationIndicator: true,
-        ),
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+        activityType: ActivityType.automotiveNavigation,
+        showBackgroundLocationIndicator: true,
+      ),
       _ => const LocationSettings(
-          accuracy: LocationAccuracy.high, distanceFilter: 10),
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+      ),
     };
 
-    _gpsSub = Geolocator.getPositionStream(locationSettings: settings).listen(
-      (p) => _update(LatLng(p.latitude, p.longitude), p.heading),
-    );
+    _gpsSub = Geolocator.getPositionStream(
+      locationSettings: settings,
+    ).listen((p) => _update(LatLng(p.latitude, p.longitude), p.heading));
     notifyListeners();
   }
 
@@ -107,7 +118,11 @@ class LocationTracker extends ChangeNotifier {
     _lastSent = now;
     _tracking
         .publishLocation(
-            lat: p.latitude, lng: p.longitude, heading: h, orderId: _orderId)
+          lat: p.latitude,
+          lng: p.longitude,
+          heading: h,
+          orderId: _orderId,
+        )
         .catchError((Object e) => debugPrint('publishLocation failed: $e'));
   }
 
@@ -127,17 +142,28 @@ class LocationTracker extends ChangeNotifier {
 
   // ---------- geometry helpers ----------
 
-  static List<LatLng> _densify(List<LatLng> route, {required double stepMeters}) {
+  static List<LatLng> _densify(
+    List<LatLng> route, {
+    required double stepMeters,
+  }) {
     final out = <LatLng>[];
     for (var i = 0; i < route.length - 1; i++) {
       final a = route[i], b = route[i + 1];
       final meters = Geolocator.distanceBetween(
-          a.latitude, a.longitude, b.latitude, b.longitude);
+        a.latitude,
+        a.longitude,
+        b.latitude,
+        b.longitude,
+      );
       final steps = math.max(1, (meters / stepMeters).round());
       for (var s = 0; s < steps; s++) {
         final t = s / steps;
-        out.add(LatLng(a.latitude + (b.latitude - a.latitude) * t,
-            a.longitude + (b.longitude - a.longitude) * t));
+        out.add(
+          LatLng(
+            a.latitude + (b.latitude - a.latitude) * t,
+            a.longitude + (b.longitude - a.longitude) * t,
+          ),
+        );
       }
     }
     out.add(route.last);
@@ -145,8 +171,13 @@ class LocationTracker extends ChangeNotifier {
   }
 
   static double _bearing(LatLng a, LatLng b) => Geolocator.bearingBetween(
-      a.latitude, a.longitude, b.latitude, b.longitude);
+    a.latitude,
+    a.longitude,
+    b.latitude,
+    b.longitude,
+  );
 }
 
 final locationTrackerProvider = ChangeNotifierProvider.autoDispose(
-    (ref) => LocationTracker(ref.watch(trackingRepositoryProvider)));
+  (ref) => LocationTracker(ref.watch(trackingRepositoryProvider)),
+);

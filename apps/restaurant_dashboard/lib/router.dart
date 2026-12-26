@@ -29,7 +29,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         builder: (_, _) => const AuthScreen(
           role: UserRole.restaurant,
-          title: 'لوحة تحكم المطعم',
+          title: _loginTitle,
           icon: Icons.storefront_rounded,
           demoEmail: 'restaurant@demo.app',
         ),
@@ -38,7 +38,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             _DashboardShell(location: state.matchedLocation, child: child),
         routes: [
-          GoRoute(path: '/orders', builder: (_, _) => const OrdersBoardScreen()),
+          GoRoute(
+            path: '/orders',
+            builder: (_, _) => const OrdersBoardScreen(),
+          ),
           GoRoute(path: '/menu', builder: (_, _) => const MenuScreen()),
           GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
         ],
@@ -46,6 +49,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+String _loginTitle() => tr('Restaurant Dashboard', 'لوحة تحكم المطعم');
 
 /// Side navigation + "create your restaurant" gate for new accounts.
 class _DashboardShell extends ConsumerWidget {
@@ -79,13 +84,19 @@ class _DashboardShell extends ConsumerWidget {
             bottomNavigationBar: NavigationBar(
               selectedIndex: index,
               onDestinationSelected: go,
-              destinations: const [
+              destinations: [
                 NavigationDestination(
-                    icon: Icon(Icons.receipt_long), label: 'الطلبات'),
+                  icon: const Icon(Icons.receipt_long),
+                  label: tr('Orders', 'الطلبات'),
+                ),
                 NavigationDestination(
-                    icon: Icon(Icons.restaurant_menu), label: 'المنيو'),
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: tr('Menu', 'المنيو'),
+                ),
                 NavigationDestination(
-                    icon: Icon(Icons.settings), label: 'الإعدادات'),
+                  icon: const Icon(Icons.settings),
+                  label: tr('Settings', 'الإعدادات'),
+                ),
               ],
             ),
           );
@@ -103,34 +114,47 @@ class _DashboardShell extends ConsumerWidget {
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        child: Text(r.name.characters.first,
-                            style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.w800)),
+                        child: Text(
+                          r.name.characters.first,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 6),
                       SizedBox(
                         width: 80,
-                        child: Text(r.name,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: const TextStyle(fontSize: 12)),
+                        child: Text(
+                          r.name,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: const TextStyle(fontSize: 12),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                destinations: const [
+                trailing: const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: LanguageToggleButton(),
+                ),
+                destinations: [
                   NavigationRailDestination(
-                      icon: Icon(Icons.receipt_long_outlined),
-                      selectedIcon: Icon(Icons.receipt_long),
-                      label: Text('الطلبات')),
+                    icon: const Icon(Icons.receipt_long_outlined),
+                    selectedIcon: const Icon(Icons.receipt_long),
+                    label: Text(tr('Orders', 'الطلبات')),
+                  ),
                   NavigationRailDestination(
-                      icon: Icon(Icons.restaurant_menu_outlined),
-                      selectedIcon: Icon(Icons.restaurant_menu),
-                      label: Text('المنيو')),
+                    icon: const Icon(Icons.restaurant_menu_outlined),
+                    selectedIcon: const Icon(Icons.restaurant_menu),
+                    label: Text(tr('Menu', 'المنيو')),
+                  ),
                   NavigationRailDestination(
-                      icon: Icon(Icons.settings_outlined),
-                      selectedIcon: Icon(Icons.settings),
-                      label: Text('الإعدادات')),
+                    icon: const Icon(Icons.settings_outlined),
+                    selectedIcon: const Icon(Icons.settings),
+                    label: Text(tr('Settings', 'الإعدادات')),
+                  ),
                 ],
               ),
               const VerticalDivider(width: 1),

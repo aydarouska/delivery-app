@@ -19,14 +19,14 @@ Restaurant _restaurant(String id, {double fee = 20, double min = 100}) =>
     );
 
 MenuItem _item(String id, String restaurantId, double price) => MenuItem(
-      id: id,
-      restaurantId: restaurantId,
-      name: 'Item $id',
-      description: '',
-      price: price,
-      category: 'x',
-      isAvailable: true,
-    );
+  id: id,
+  restaurantId: restaurantId,
+  name: 'Item $id',
+  description: '',
+  price: price,
+  category: 'x',
+  isAvailable: true,
+);
 
 void main() {
   late ProviderContainer container;

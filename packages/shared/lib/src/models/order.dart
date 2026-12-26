@@ -22,12 +22,12 @@ class OrderItem {
   double get total => unitPrice * quantity;
 
   factory OrderItem.fromJson(Map<String, dynamic> json) => OrderItem(
-        id: json['id'] as String,
-        menuItemId: json['menu_item_id'] as String?,
-        name: (json['name'] as String?) ?? '',
-        unitPrice: toDouble(json['unit_price']),
-        quantity: toInt(json['quantity'], 1),
-      );
+    id: json['id'] as String,
+    menuItemId: json['menu_item_id'] as String?,
+    name: (json['name'] as String?) ?? '',
+    unitPrice: toDouble(json['unit_price']),
+    quantity: toInt(json['quantity'], 1),
+  );
 }
 
 /// Restaurant fields embedded in an order (for drivers and tracking).
@@ -106,36 +106,35 @@ class Order {
   int get itemCount => items.fold(0, (sum, i) => sum + i.quantity);
 
   /// Columns + embedded relations used everywhere orders are fetched.
-  static const selectQuery = '*, '
+  static const selectQuery =
+      '*, '
       'order_items(*), '
       'restaurant:restaurants(name, address, lat, lng), '
       'customer:profiles!orders_customer_id_fkey(full_name, phone), '
       'driver:profiles!orders_driver_id_fkey(full_name, phone)';
 
   factory Order.fromJson(Map<String, dynamic> json) => Order(
-        id: json['id'] as String,
-        customerId: json['customer_id'] as String,
-        restaurantId: json['restaurant_id'] as String,
-        driverId: json['driver_id'] as String?,
-        status: OrderStatus.fromValue(json['status'] as String?),
-        subtotal: toDouble(json['subtotal']),
-        deliveryFee: toDouble(json['delivery_fee']),
-        total: toDouble(json['total']),
-        paymentMethod:
-            PaymentMethod.fromValue(json['payment_method'] as String?),
-        paymentStatus:
-            PaymentStatus.fromValue(json['payment_status'] as String?),
-        deliveryAddress: (json['delivery_address'] as String?) ?? '',
-        deliveryLat: toDouble(json['delivery_lat']),
-        deliveryLng: toDouble(json['delivery_lng']),
-        notes: json['notes'] as String?,
-        createdAt: toDate(json['created_at']),
-        updatedAt: toDate(json['updated_at']),
-        items: asMapList(json['order_items']).map(OrderItem.fromJson).toList(),
-        restaurant: OrderRestaurant.fromJson(asMap(json['restaurant'])),
-        customer: ContactInfo.fromJson(asMap(json['customer'])),
-        driver: ContactInfo.fromJson(asMap(json['driver'])),
-      );
+    id: json['id'] as String,
+    customerId: json['customer_id'] as String,
+    restaurantId: json['restaurant_id'] as String,
+    driverId: json['driver_id'] as String?,
+    status: OrderStatus.fromValue(json['status'] as String?),
+    subtotal: toDouble(json['subtotal']),
+    deliveryFee: toDouble(json['delivery_fee']),
+    total: toDouble(json['total']),
+    paymentMethod: PaymentMethod.fromValue(json['payment_method'] as String?),
+    paymentStatus: PaymentStatus.fromValue(json['payment_status'] as String?),
+    deliveryAddress: (json['delivery_address'] as String?) ?? '',
+    deliveryLat: toDouble(json['delivery_lat']),
+    deliveryLng: toDouble(json['delivery_lng']),
+    notes: json['notes'] as String?,
+    createdAt: toDate(json['created_at']),
+    updatedAt: toDate(json['updated_at']),
+    items: asMapList(json['order_items']).map(OrderItem.fromJson).toList(),
+    restaurant: OrderRestaurant.fromJson(asMap(json['restaurant'])),
+    customer: ContactInfo.fromJson(asMap(json['customer'])),
+    driver: ContactInfo.fromJson(asMap(json['driver'])),
+  );
 }
 
 class DriverLocation {
@@ -158,11 +157,11 @@ class DriverLocation {
   LatLng get position => LatLng(lat, lng);
 
   factory DriverLocation.fromJson(Map<String, dynamic> json) => DriverLocation(
-        driverId: json['driver_id'] as String,
-        orderId: json['order_id'] as String?,
-        lat: toDouble(json['lat']),
-        lng: toDouble(json['lng']),
-        heading: toDoubleOrNull(json['heading']),
-        updatedAt: toDate(json['updated_at']),
-      );
+    driverId: json['driver_id'] as String,
+    orderId: json['order_id'] as String?,
+    lat: toDouble(json['lat']),
+    lng: toDouble(json['lng']),
+    heading: toDoubleOrNull(json['heading']),
+    updatedAt: toDate(json['updated_at']),
+  );
 }

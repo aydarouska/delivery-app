@@ -30,22 +30,32 @@ class CartBar extends ConsumerWidget {
                   CircleAvatar(
                     radius: 14,
                     backgroundColor: scheme.onPrimary,
-                    child: Text('${cart.count}',
-                        style: TextStyle(
-                            color: scheme.primary, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      '${cart.count}',
+                      style: TextStyle(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  Text('عرض السلة',
-                      style: TextStyle(
-                          color: scheme.onPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    tr('View cart', 'عرض السلة'),
+                    style: TextStyle(
+                      color: scheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const Spacer(),
-                  Text(formatMoney(cart.subtotal),
-                      style: TextStyle(
-                          color: scheme.onPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
+                  Text(
+                    formatMoney(cart.subtotal),
+                    style: TextStyle(
+                      color: scheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),

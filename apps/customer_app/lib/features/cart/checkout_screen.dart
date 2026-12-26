@@ -33,7 +33,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() => _locating = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        throw 'شغّل الـ GPS الأول';
+        throw tr('Turn on GPS first', 'شغّل الـ GPS الأول');
       }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
@@ -41,7 +41,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        throw 'محتاجين إذن الموقع عشان نحدد عنوانك';
+        throw tr(
+          'We need location permission to find your address',
+          'محتاجين إذن الموقع عشان نحدد عنوانك',
+        );
       }
       final pos = await Geolocator.getCurrentPosition();
       setState(() => _location = LatLng(pos.latitude, pos.longitude));
@@ -55,12 +58,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _placeOrder() async {
     final cart = ref.read(cartProvider);
     if (_address.text.trim().isEmpty || _location == null) {
-      showSnack(context, 'اكتب العنوان وحدد مكانك على الخريطة', error: true);
+      showSnack(
+        context,
+        tr(
+          'Enter your address and mark your location on the map',
+          'اكتب العنوان وحدد مكانك على الخريطة',
+        ),
+        error: true,
+      );
       return;
     }
     setState(() => _placing = true);
     try {
-      final order = await ref.read(orderRepositoryProvider).placeOrder(
+      final order = await ref
+          .read(orderRepositoryProvider)
+          .placeOrder(
             restaurantId: cart.restaurant!.id,
             lines: cart.toOrderLines(),
             deliveryAddress: _address.text.trim(),
@@ -75,7 +87,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         // Order stays "pending_payment" until the provider's webhook confirms.
         final result = await ref.read(paymentServiceProvider).pay(order);
         if (mounted && result == PaymentResult.cancelled) {
-          showSnack(context, 'الدفع اتلغى. تقدر تكمّل الدفع من صفحة الطلب.');
+          showSnack(
+            context,
+            tr(
+              'Payment cancelled. You can finish paying from the order page.',
+              'الدفع اتلغى. تقدر تكمّل الدفع من صفحة الطلب.',
+            ),
+          );
         }
       }
       if (mounted) context.go('/order/${order.id}');
@@ -91,20 +109,29 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final cart = ref.watch(cartProvider);
     if (cart.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('السلة')),
-        body: const EmptyState(
-            icon: Icons.shopping_basket_outlined, title: 'السلة فاضية'),
+        appBar: AppBar(title: Text(tr('Cart', 'السلة'))),
+        body: EmptyState(
+          icon: Icons.shopping_basket_outlined,
+          title: tr('Your cart is empty', 'السلة فاضية'),
+        ),
       );
     }
     _location ??= cart.restaurant?.location;
 
     return Scaffold(
-      appBar: AppBar(title: Text('السلة • ${cart.restaurant!.name}')),
+      appBar: AppBar(
+        title: Text(
+          tr(
+            'Cart • ${cart.restaurant!.name}',
+            'السلة • ${cart.restaurant!.name}',
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _Section(
-            title: 'طلبك',
+            title: tr('Your order', 'طلبك'),
             child: Column(
               children: [
                 for (final line in cart.lines.values)
@@ -121,8 +148,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               .read(cartProvider.notifier)
                               .decrement(line.item.id),
                         ),
-                        Text('${line.quantity}',
-                            style: const TextStyle(fontWeight: FontWeight.w800)),
+                        Text(
+                          '${line.quantity}',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
                         IconButton(
                           icon: const Icon(Icons.add_circle_outline),
                           onPressed: () => ref
@@ -136,15 +165,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           _Section(
-            title: 'عنوان التوصيل',
+            title: tr('Delivery address', 'عنوان التوصيل'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: _address,
-                  decoration: const InputDecoration(
-                    hintText: 'الشارع، رقم العمارة، الدور، الشقة',
-                    prefixIcon: Icon(Icons.home_outlined),
+                  decoration: InputDecoration(
+                    hintText: tr(
+                      'Street, building, floor, apartment',
+                      'الشارع، رقم العمارة، الدور، الشقة',
+                    ),
+                    prefixIcon: const Icon(Icons.home_outlined),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -156,29 +188,39 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('اضغط على الخريطة لتحديد مكانك بالظبط',
-                          style: TextStyle(
-                              color: Colors.grey.shade600, fontSize: 12)),
+                      child: Text(
+                        tr(
+                          'Tap the map to mark your exact location',
+                          'اضغط على الخريطة لتحديد مكانك بالظبط',
+                        ),
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                     TextButton.icon(
                       onPressed: _locating ? null : _useMyLocation,
                       icon: const Icon(Icons.my_location, size: 18),
-                      label: const Text('موقعي الحالي'),
+                      label: Text(tr('My location', 'موقعي الحالي')),
                     ),
                   ],
                 ),
                 TextField(
                   controller: _notes,
-                  decoration: const InputDecoration(
-                    hintText: 'ملاحظات للمطعم أو المندوب (اختياري)',
-                    prefixIcon: Icon(Icons.sticky_note_2_outlined),
+                  decoration: InputDecoration(
+                    hintText: tr(
+                      'Notes for the restaurant or driver (optional)',
+                      'ملاحظات للمطعم أو المندوب (اختياري)',
+                    ),
+                    prefixIcon: const Icon(Icons.sticky_note_2_outlined),
                   ),
                 ),
               ],
             ),
           ),
           _Section(
-            title: 'طريقة الدفع',
+            title: tr('Payment method', 'طريقة الدفع'),
             child: Column(
               children: [
                 for (final m in PaymentMethod.values)
@@ -192,19 +234,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
           _Section(
-            title: 'الحساب',
+            title: tr('Summary', 'الحساب'),
             child: Column(
               children: [
-                _Row('المجموع', formatMoney(cart.subtotal)),
-                _Row('التوصيل', formatMoney(cart.deliveryFee)),
+                _Row(tr('Subtotal', 'المجموع'), formatMoney(cart.subtotal)),
+                _Row(tr('Delivery', 'التوصيل'), formatMoney(cart.deliveryFee)),
                 const Divider(),
-                _Row('الإجمالي', formatMoney(cart.total), bold: true),
+                _Row(
+                  tr('Total', 'الإجمالي'),
+                  formatMoney(cart.total),
+                  bold: true,
+                ),
               ],
             ),
           ),
           if (!cart.meetsMinimum)
             Text(
-              'أقل طلب من المطعم ده ${formatMoney(cart.restaurant!.minOrder)}',
+              tr(
+                "This restaurant's minimum order is ${formatMoney(cart.restaurant!.minOrder)}",
+                'أقل طلب من المطعم ده ${formatMoney(cart.restaurant!.minOrder)}',
+              ),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
               textAlign: TextAlign.center,
             ),
@@ -220,10 +269,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ? const SizedBox(
                     height: 22,
                     width: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(_method == PaymentMethod.cash
-                    ? 'أكّد الطلب • ${formatMoney(cart.total)}'
-                    : 'ادفع ${formatMoney(cart.total)}'),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(
+                    _method == PaymentMethod.cash
+                        ? tr(
+                            'Place order • ${formatMoney(cart.total)}',
+                            'أكّد الطلب • ${formatMoney(cart.total)}',
+                          )
+                        : tr(
+                            'Pay ${formatMoney(cart.total)}',
+                            'ادفع ${formatMoney(cart.total)}',
+                          ),
+                  ),
           ),
         ),
       ),
@@ -238,28 +296,32 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                child,
-              ],
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
-          ),
+            const SizedBox(height: 8),
+            child,
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _PaymentOption extends StatelessWidget {
-  const _PaymentOption(
-      {required this.method, required this.selected, required this.onTap});
+  const _PaymentOption({
+    required this.method,
+    required this.selected,
+    required this.onTap,
+  });
   final PaymentMethod method;
   final bool selected;
   final VoidCallback onTap;
@@ -286,8 +348,10 @@ class _PaymentOption extends StatelessWidget {
               Icon(method.icon, color: selected ? scheme.primary : null),
               const SizedBox(width: 12),
               Expanded(child: Text(method.label)),
-              Icon(selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? scheme.primary : Colors.grey),
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                color: selected ? scheme.primary : Colors.grey,
+              ),
             ],
           ),
         ),
@@ -305,15 +369,18 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-        fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-        fontSize: bold ? 16 : 14);
+      fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+      fontSize: bold ? 16 : 14,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(children: [
-        Text(label, style: style),
-        const Spacer(),
-        Text(value, style: style),
-      ]),
+      child: Row(
+        children: [
+          Text(label, style: style),
+          const Spacer(),
+          Text(value, style: style),
+        ],
+      ),
     );
   }
 }

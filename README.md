@@ -31,7 +31,7 @@ Demo accounts (password `Demo@12345`): `customer@demo.app` · `driver@demo.app` 
 
 ## Overview
 
-A production-style food-delivery system with a customer app, a driver app and a restaurant web dashboard. It covers real-time order flow, live driver tracking, online payments with verified webhooks, and push notifications. The app interface is in Arabic (RTL).
+A production-style food-delivery system with a customer app, a driver app and a restaurant web dashboard. It covers real-time order flow, live driver tracking, online payments with verified webhooks, and push notifications. The interface is available in English (default) and Arabic with full right-to-left layout. Users switch on the login screen or in their account, and the choice is saved on the device.
 
 ---
 
@@ -155,7 +155,7 @@ SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service-role-k
 | Driver | `driver@demo.app` | `Demo@12345` |
 | Restaurant (owns "بيت المشويات") | `restaurant@demo.app` | `Demo@12345` |
 
-Every login screen also has a **"جرّب بالحساب التجريبي"** button that fills these in.
+Every login screen also has a **"Try the demo account"** button that fills these in.
 
 > The service-role key is secret: use it on your machine only, never inside an app.
 
@@ -175,11 +175,11 @@ VS Code users: the three launch configurations are ready in `.vscode/launch.json
 ### 5. Try the full flow in 2 minutes
 
 1. **Customer:** open "بيت المشويات", add items, pay cash, place the order.
-2. **Restaurant:** the order pops up on the board → *قبول* → *ابدأ التحضير*.
-3. **Driver:** the order shows under "طلبات متاحة" → *اقبل التوصيلة*.
-4. **Restaurant:** *الطلب جاهز*. **Driver:** *استلمت الطلب*.
+2. **Restaurant:** the order pops up on the board → *Accept* → *Start preparing*.
+3. **Driver:** the order shows under "Available orders" → *Accept delivery*.
+4. **Restaurant:** *Order ready*. **Driver:** *I picked up the order*.
 5. On the driver's delivery screen tap **▶ (route simulator)** — the customer's map shows the driver moving live, with an ETA.
-6. **Driver:** *تم التوصيل* ✅
+6. **Driver:** *Delivered to the customer* ✅
 
 ---
 
@@ -209,7 +209,7 @@ npx supabase functions deploy paymob-webhook --no-verify-jwt
 2. Nothing to configure for the callback: each intention sends `notification_url = …/functions/v1/paymob-webhook`, which verifies the HMAC (SHA-512 over the 20 documented fields) before touching the order.
 3. Sandbox test card: `5123 4567 8901 2346`, name `Test Account`, expiry `01/39`, CVV `123`. Test wallet: `01010101010`, MPIN and OTP `123456`.
 
-The customer comes back to the tracking screen, which flips from *في انتظار الدفع* to *طلب جديد* by itself as soon as the webhook lands.
+The customer comes back to the tracking screen, which flips from *Awaiting payment* to *New order* by itself as soon as the webhook lands.
 
 ## 🔔 Push notifications (optional)
 
@@ -294,6 +294,7 @@ Ratings and reviews · promo codes · multiple delivery zones and dynamic fees �
 - الأسعار والحالات بتتحسب وتتراجع في قاعدة البيانات، مش في التطبيق.
 - مندوبين مايقدروش ياخدوا نفس الأوردر.
 - كل واحد بيشوف اللي يخصه بس (Row Level Security).
+- الواجهة بالإنجليزي (الافتراضي) والعربي، والتغيير من شاشة الدخول أو من صفحة الحساب.
 - الأوردر الأونلاين مابيتعلّمش إنه اتدفع غير بعد ما نتأكد من إشعار Stripe أو Paymob.
 
 ### إزاي تشغّله؟

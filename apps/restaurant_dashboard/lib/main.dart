@@ -7,10 +7,12 @@ import 'router.dart';
 Future<void> main() async {
   final configured = await bootstrapShared();
   if (!configured) {
-    runApp(const ConfigMissingApp(appName: 'لوحة تحكم المطعم'));
+    runApp(
+      ConfigMissingApp(appName: tr('Restaurant dashboard', 'لوحة تحكم المطعم')),
+    );
     return;
   }
-  runApp(const ProviderScope(child: DashboardApp()));
+  runApp(const ProviderScope(child: LanguageScope(child: DashboardApp())));
 }
 
 class DashboardApp extends ConsumerWidget {
@@ -19,10 +21,10 @@ class DashboardApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'لوحة تحكم المطعم',
+      title: tr('Restaurant Dashboard', 'لوحة تحكم المطعم'),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(AppTheme.restaurantSeed),
-      locale: AppTheme.locale,
+      locale: appLanguage.current.locale,
       supportedLocales: AppTheme.supportedLocales,
       localizationsDelegates: AppTheme.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
