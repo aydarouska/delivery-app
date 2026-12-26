@@ -1,0 +1,44 @@
+name: iOS build
+
+# Proves that the customer and driver apps compile for iPhone. The result is
+# unsigned, so it can't be installed; that needs an Apple Developer account.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/customer_app/**'
+      - 'apps/driver_app/**'
+      - 'packages/shared/**'
+      - 'pubspec.*'
+      - '.github/workflows/ios.yml'
+  pull_request:
+    paths:
+      - 'apps/customer_app/**'
+      - 'apps/driver_app/**'
+      - 'packages/shared/**'
+      - 'pubspec.*'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.app }} (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [customer_app, driver_app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build for iOS without code signing
+        working-directory: apps/${{ matrix.app }}
+        run: flutter build ios --release --no-codesign
