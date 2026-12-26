@@ -303,7 +303,7 @@ Ratings and reviews · promo codes · multiple delivery zones and dynamic fees �
 </div>
 
 ```bash
-cp env.example.json env.json      # حط رابط ومفتاح Supabase
+cp env.example.json env.json      # add your Supabase URL and key
 flutter pub get
 cd apps/customer_app && flutter run --dart-define-from-file=../../env.json
 ```
