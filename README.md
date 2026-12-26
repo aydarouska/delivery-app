@@ -112,7 +112,8 @@ stateDiagram-v2
 │   ├── migrations/            # schema, business logic (RPC), RLS + realtime, push trigger
 │   ├── functions/             # Edge Functions (Deno/TypeScript) + tests
 │   ├── tests/                 # end-to-end SQL tests (32 checks), run in CI
-│   └── seed.sql               # 15 Madrid places, 10 items each
+│   ├── seed.sql               # 15 Madrid places, 10 items each (EUR)
+│   └── seed_egypt.sql         # alternative: 15 Cairo places (EGP)
 ├── scripts/seed_users.mjs     # creates the 3 demo accounts
 ├── env.example.json           # app config (copy to env.json)
 └── .github/workflows/ci.yml   # analyze, test, build web, DB tests, Deno checks
