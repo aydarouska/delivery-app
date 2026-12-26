@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="icons/customer.png">
 <title>Delivery App — Live Demo</title>
 <style>
   :root { --ink:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --accent:#e4572e; --bg:#fafafa; }
@@ -15,6 +16,7 @@
   #lang { float:inline-end; font:inherit; cursor:pointer; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:8px; }
+  .icon { border-radius:14px; }
   .card h2 { font-size:1.15rem; margin:0; }
   .card p { margin:0; color:var(--muted); font-size:.95rem; flex:1; }
   .btn { display:inline-block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:600; }
@@ -35,17 +37,20 @@
 
   <div class="grid">
     <div class="card">
-      <h2><span lang="en">📱 Customer app</span><span lang="ar">📱 تطبيق العميل</span></h2>
+      <img class="icon" src="icons/customer.png" alt="" width="64" height="64">
+      <h2><span lang="en">Customer app</span><span lang="ar">تطبيق العميل</span></h2>
       <p><span lang="en">Browse restaurants, order, and follow the driver on the map. (Android)</span><span lang="ar">تصفح المطاعم، السلة، الطلب، وتتبع المندوب على الخريطة. (أندرويد)</span></p>
       <a class="btn" href="download/customer-app.apk"><span lang="en">Download APK</span><span lang="ar">تحميل APK</span></a>
     </div>
     <div class="card">
-      <h2><span lang="en">🛵 Driver app</span><span lang="ar">🛵 تطبيق المندوب</span></h2>
+      <img class="icon" src="icons/driver.png" alt="" width="64" height="64">
+      <h2><span lang="en">Driver app</span><span lang="ar">تطبيق المندوب</span></h2>
       <p><span lang="en">Accept deliveries, update their status and share live location. Includes a route simulator. (Android)</span><span lang="ar">استلام الطلبات، تحديث الحالة، وإرسال الموقع لحظياً. فيه زرار لمحاكاة الحركة. (أندرويد)</span></p>
       <a class="btn" href="download/driver-app.apk"><span lang="en">Download APK</span><span lang="ar">تحميل APK</span></a>
     </div>
     <div class="card">
-      <h2><span lang="en">🍽️ Restaurant dashboard</span><span lang="ar">🍽️ لوحة تحكم المطعم</span></h2>
+      <img class="icon" src="icons/restaurant.png" alt="" width="64" height="64">
+      <h2><span lang="en">Restaurant dashboard</span><span lang="ar">لوحة تحكم المطعم</span></h2>
       <p><span lang="en">Live orders, accept or reject, menu management and daily stats. (Web)</span><span lang="ar">استقبال الطلبات لحظياً، قبول ورفض، إدارة المنيو، وإحصائيات اليوم. (ويب)</span></p>
       <a class="btn" href="dashboard/"><span lang="en">Open dashboard</span><span lang="ar">افتح اللوحة</span></a>
     </div>
